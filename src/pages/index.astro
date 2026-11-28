@@ -4,6 +4,7 @@ import Base from "../layouts/Base.astro";
 import Header from "../components/Header.astro";
 import Footer from "../components/Footer.astro";
 import heroTorno from "../assets/hero-torno.jpg";
+import heroTornoMobile from "../assets/hero-torno-mobile.jpg";
 import rinesAcabados from "../assets/ia/rines-acabados.jpg";
 import rinDiamantado from "../assets/ia/rin-diamantado.jpg";
 import fotoRestauracion from "../assets/fotos/audi-despues.jpg";
@@ -21,8 +22,20 @@ import cnc from "../assets/fotos/maquina-cnc.jpg";
 import abrasiva from "../assets/fotos/maquina-abrasiva.jpg";
 import cabina from "../assets/fotos/maquina-cabina.jpg";
 import { getImage } from "astro:assets";
+import type { ImageMetadata } from "astro";
 
 const poster = await getImage({ src: cnc, width: 900, format: "webp" });
+const srcset = async (src: ImageMetadata, widths: number[], format: "avif" | "webp" | "jpg") =>
+  (await Promise.all(widths.map((w) => getImage({ src, width: w, format })))).map((img, i) => `${img.src} ${widths[i]}w`).join(", ");
+const heroMobile = {
+  avif: await srcset(heroTornoMobile, [600, 900, 1200], "avif"),
+  webp: await srcset(heroTornoMobile, [600, 900, 1200], "webp"),
+};
+const heroDesktop = {
+  avif: await srcset(heroTorno, [800, 1200, 1600, 2000], "avif"),
+  webp: await srcset(heroTorno, [800, 1200, 1600, 2000], "webp"),
+  fallback: (await getImage({ src: heroTorno, width: 1600, format: "jpg" })).src,
+};
 const svcPhotos = {
   restauracion: { src: fotoRestauracion, alt: "Rin Audi restaurado en bitono negro y diamantado, con caliper amarillo" },
   calipers: { src: fotoCalipers, alt: "Rin Mercedes-Benz AMG con caliper pintado en verde" },
@@ -39,16 +52,13 @@ const mapEmbed = `https://www.google.com/maps?q=${encodeURIComponent("Calle 63 #
   <main>
     <!-- HERO -->
     <section class="hero" id="inicio" aria-labelledby="hero-title">
-      <Picture
-        src={heroTorno}
-        alt=""
-        formats={["avif", "webp"]}
-        widths={[800, 1200, 1600, 2000]}
-        sizes="100vw"
-        loading="eager"
-        fetchpriority="high"
-        class="hero-bg"
-      />
+      <picture>
+        <source media="(max-width: 767px)" type="image/avif" srcset={heroMobile.avif} sizes="100vw" />
+        <source media="(max-width: 767px)" type="image/webp" srcset={heroMobile.webp} sizes="100vw" />
+        <source type="image/avif" srcset={heroDesktop.avif} sizes="100vw" />
+        <source type="image/webp" srcset={heroDesktop.webp} sizes="100vw" />
+        <img src={heroDesktop.fallback} alt="" class="hero-bg" width="1600" height="905" loading="eager" fetchpriority="high" decoding="async" />
+      </picture>
       <div class="container hero-grid">
         <div class="hero-copy">
           <p class="eyebrow eyebrow-dark">Taller especializado en Bogotá · Desde 2003</p>
@@ -420,7 +430,8 @@ const mapEmbed = `https://www.google.com/maps?q=${encodeURIComponent("Calle 63 #
   }
   .hero :global(.hero-bg) { object-fit: cover; object-position: 72% center; }
   /* Velo plano para que el texto se lea sobre la foto en pantallas angostas */
-  .hero::before { content: ""; position: absolute; inset: 0; z-index: -1; background: rgba(15, 15, 16, .62); }
+  .hero::before { content: ""; position: absolute; inset: 0; z-index: -1; background: rgba(15, 15, 16, .2); }
+  @media (max-width: 767px) { .hero :global(.hero-bg) { object-position: center top; } }
   .hero-grid { display: grid; grid-template-columns: minmax(0, 1fr); }
   .hero-copy { max-width: 760px; }
   .hero-copy .h1 { margin-bottom: 20px; color: var(--yc-white); font-size: clamp(28px, 7vw, 40px); }
