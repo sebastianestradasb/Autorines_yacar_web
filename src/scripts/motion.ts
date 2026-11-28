@@ -101,9 +101,34 @@ if (!reduce) {
     });
   });
 
+  /* ---------- Servicios: tarjetas que se apilan (scroll stacking cards) ---------- */
+  const cards = $$(".svc-card");
+  cards.forEach((card, i) => {
+    // Entrada: sube inclinada hacia el visitante y desenfocada; se aplana y enfoca al llegar
+    gsap.fromTo(
+      card,
+      { rotationX: -14, y: 60, filter: "blur(6px)", transformPerspective: 1200 },
+      {
+        rotationX: 0,
+        y: 0,
+        filter: "blur(0px)",
+        ease: "none",
+        scrollTrigger: { trigger: card, start: "top bottom", end: "top 30%", scrub: 0.4 },
+      }
+    );
+    // Cuando llega la siguiente, esta se hunde hacia atrás y se oscurece (asoma arriba como un mazo)
+    const next = cards[i + 1];
+    if (!next) return;
+    gsap.to(card, {
+      scale: 0.92,
+      "--dim": 0.5,
+      ease: "none",
+      scrollTrigger: { trigger: next, start: "top bottom", end: "top 25%", scrub: 0.4 },
+    });
+  });
+
   /* ---------- Bloques que aparecen en cascada ---------- */
   const groups = [
-    ".svc",
     ".reason",
     ".machines li",
     ".audiences li",
@@ -272,7 +297,7 @@ if (!reduce) {
 
   /* ---------- Botones principales "magnéticos" (solo con mouse) ---------- */
   if (canHover) {
-    $$(".hero-actions .btn, .svc-cta, .contacto-copy .btn, .trabajos-cta .btn").forEach((btn) => {
+    $$(".hero-actions .btn, .contacto-copy .btn, .trabajos-cta .btn").forEach((btn) => {
       const x = gsap.quickTo(btn, "x", { duration: 0.5, ease: "power3.out" });
       const y = gsap.quickTo(btn, "y", { duration: 0.5, ease: "power3.out" });
       btn.addEventListener("pointermove", (e) => {

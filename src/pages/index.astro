@@ -6,6 +6,10 @@ import Footer from "../components/Footer.astro";
 import heroTorno from "../assets/hero-torno.jpg";
 import rinesAcabados from "../assets/ia/rines-acabados.jpg";
 import rinDiamantado from "../assets/ia/rin-diamantado.jpg";
+import fotoRestauracion from "../assets/fotos/audi-despues.jpg";
+import fotoCalipers from "../assets/fotos/caliper-verde-amg.jpg";
+import fotoReconstruccion from "../assets/fotos/maquina-cnc.jpg";
+import fotoAlineacion from "../assets/fotos/taller-interior.jpg";
 import Proceso from "../components/Proceso.astro";
 import Galeria from "../components/Galeria.astro";
 import { site, whatsappUrl } from "../data/site";
@@ -19,6 +23,12 @@ import cabina from "../assets/fotos/maquina-cabina.jpg";
 import { getImage } from "astro:assets";
 
 const poster = await getImage({ src: cnc, width: 900, format: "webp" });
+const svcPhotos = {
+  restauracion: { src: fotoRestauracion, alt: "Rin Audi restaurado en bitono negro y diamantado, con caliper amarillo" },
+  calipers: { src: fotoCalipers, alt: "Rin Mercedes-Benz AMG con caliper pintado en verde" },
+  reconstruccion: { src: fotoReconstruccion, alt: "Tornos CNC del taller Autorines Yacar" },
+  alineacion: { src: fotoAlineacion, alt: "Interior del taller con la pared de rines y vehículos" },
+} as const;
 const mapEmbed = `https://www.google.com/maps?q=${encodeURIComponent("Calle 63 #26-28, Bogotá, Colombia")}&output=embed`;
 ---
 
@@ -79,33 +89,53 @@ const mapEmbed = `https://www.google.com/maps?q=${encodeURIComponent("Calle 63 #
           <p class="lead">Del golpe más leve a la fisura más complicada. Diagnosticamos cada rin y le decimos con claridad qué se puede hacer.</p>
         </div>
 
-        <div class="svc-grid">
-          {services.map((s) => (
-            <article class:list={["svc", `svc-${s.tone}`]} id={`svc-${s.id}`}>
-              {s.tone === "featured" && <p class="svc-flag data">Servicio principal</p>}
-              <h3 class="h3">{s.title}</h3>
-              <p class="svc-text">{s.text}</p>
-              {s.includes && (
-                <ul class="svc-includes">
-                  {s.includes.map((inc) => <li>{inc}</li>)}
-                </ul>
-              )}
-              <dl class="svc-specs">
-                {s.specs.map((sp) => (
-                  <div>
-                    <dt class="data">{sp.label}</dt>
-                    <dd class="data">{sp.value}</dd>
-                  </div>
-                ))}
-              </dl>
-              <a class:list={["btn", s.tone === "dark" ? "btn-primary" : s.tone === "featured" ? "btn-primary" : "btn-secondary", "svc-cta"]} href={whatsappUrl(s.message)} target="_blank" rel="noopener">{s.cta}</a>
+        <div class="svc-stack" data-svc-stack>
+          {services.map((sv, i) => (
+            <article class:list={["svc-card", `svc-card-${sv.tone}`]} id={`svc-${sv.id}`} style={`--i: ${i}`}>
+              <div class="svc-card-copy">
+                <p class="svc-card-num data">
+                  {String(i + 1).padStart(2, "0")}<span> / {String(services.length).padStart(2, "0")}</span>
+                  {sv.tone === "featured" && <span class="svc-card-flag">Servicio principal</span>}
+                </p>
+                <h3 class="svc-card-title">{sv.title}</h3>
+                <p class="svc-text">{sv.text}</p>
+                {sv.includes && (
+                  <ul class="svc-includes">
+                    {sv.includes.map((inc) => <li>{inc}</li>)}
+                  </ul>
+                )}
+                <dl class="svc-specs">
+                  {sv.specs.map((sp) => (
+                    <div>
+                      <dt class="data">{sp.label}</dt>
+                      <dd class="data">{sp.value}</dd>
+                    </div>
+                  ))}
+                </dl>
+                <a class="btn btn-primary svc-cta" href={whatsappUrl(sv.message)} target="_blank" rel="noopener">{sv.cta}</a>
+              </div>
+              <div class="svc-card-media">
+                <Picture
+                  src={svcPhotos[sv.id as keyof typeof svcPhotos].src}
+                  alt={svcPhotos[sv.id as keyof typeof svcPhotos].alt}
+                  formats={["avif", "webp"]}
+                  widths={[480, 800, 1200]}
+                  sizes="(min-width: 1024px) 50vw, 100vw"
+                  loading="lazy"
+                  class="svc-card-img"
+                />
+                <span class="svc-card-corner data">{sv.title}</span>
+              </div>
             </article>
           ))}
 
-          <article class="svc svc-red">
-            <h3 class="h3">¿No sabe qué necesita su rin?</h3>
-            <p class="svc-text">Envíenos una foto por WhatsApp. Lo revisamos y le decimos qué se puede hacer.</p>
-            <a class="btn btn-white svc-cta" href={whatsappUrl("Hola, no sé qué necesita mi rin. Les envío una foto.")} target="_blank" rel="noopener">Enviar foto</a>
+          <article class="svc-card svc-card-red" style={`--i: ${services.length}`}>
+            <div class="svc-card-copy">
+              <p class="svc-card-num data">¿Duda?</p>
+              <h3 class="svc-card-title">¿No sabe qué necesita su rin?</h3>
+              <p class="svc-text">Envíenos una foto por WhatsApp. Lo revisamos y le decimos qué se puede hacer.</p>
+              <a class="btn btn-white svc-cta" href={whatsappUrl("Hola, no sé qué necesita mi rin. Les envío una foto.")} target="_blank" rel="noopener">Enviar foto</a>
+            </div>
           </article>
         </div>
 
@@ -426,63 +456,128 @@ const mapEmbed = `https://www.google.com/maps?q=${encodeURIComponent("Calle 63 #
     .trust-cell:last-child { border-right: 0; }
   }
 
-  /* SERVICIOS */
+  /* SERVICIOS: tarjetas que se apilan al hacer scroll */
   .servicios { padding-block: 96px; }
-  .svc-grid { display: grid; gap: 16px; }
-  @media (min-width: 768px) { .svc-grid { grid-template-columns: repeat(2, 1fr); } }
-  @media (min-width: 1100px) {
-    .svc-grid { grid-template-columns: repeat(3, 1fr); }
-    .svc-featured { grid-row: span 2; }
-  }
-  @media (min-width: 1600px) {
-    .svc-grid { grid-template-columns: 1.4fr 1fr 1fr; }
-    .svc { padding: 40px 36px; }
-  }
-  .section-head { max-width: 860px; }
-  .svc {
-    display: flex;
-    flex-direction: column;
-    gap: 16px;
-    padding: 32px 28px;
+  .svc-stack { position: relative; padding-bottom: 8vh; }
+  .svc-card {
+    --top: calc(84px + var(--i) * 12px);
+    position: sticky;
+    top: var(--top);
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr);
+    height: calc(100svh - var(--top) - 24px);
+    max-height: 720px;
+    margin-bottom: 14vh;
     background: var(--yc-white);
     border: 1px solid var(--yc-line);
+    overflow: hidden;
+    transform-origin: center top;
+    will-change: transform, filter;
   }
-  .svc { position: relative; transition: border-color .3s ease, transform .4s ease; }
-  .svc::after {
-    content: "";
+  .svc-card:last-child { margin-bottom: 0; }
+  /* Velo que oscurece la tarjeta cuando otra se apila encima */
+  .svc-card::after { content: ""; position: absolute; inset: 0; background: var(--yc-black); opacity: var(--dim, 0); pointer-events: none; }
+  .svc-card-copy {
+    order: 2;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    padding: 24px 22px 26px;
+    min-height: 0;
+  }
+  .svc-card-num { margin: 0; font-size: 14px; color: var(--yc-red-text); display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .svc-card-num span { color: var(--yc-slate); }
+  .svc-card-num .svc-card-flag {
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    color: var(--yc-white);
+    background: var(--yc-red);
+    padding: 4px 8px;
+  }
+  .svc-card-title {
+    margin: 0;
+    font-family: var(--font-display);
+    font-stretch: 125%;
+    font-style: italic;
+    font-weight: 800;
+    text-transform: uppercase;
+    font-size: clamp(22px, 6.2vw, 40px);
+    line-height: 1;
+  }
+  .svc-text { margin: 0; color: var(--yc-body); font-size: 15px; line-height: 1.6; max-width: 56ch; }
+  .svc-includes { display: none; list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--yc-line); }
+  .svc-includes li { padding: 9px 0 9px 22px; border-bottom: 1px solid var(--yc-line); font-size: 15px; position: relative; }
+  .svc-includes li::before { content: ""; position: absolute; left: 0; top: 50%; width: 10px; height: 2px; background: var(--yc-red); }
+  .svc-specs { display: flex; flex-wrap: wrap; gap: 8px 28px; margin: auto 0 0; padding-top: 4px; }
+  .svc-specs dt { font-size: 11px; font-weight: 500; letter-spacing: .1em; text-transform: uppercase; color: var(--yc-slate); }
+  .svc-specs dd { margin: 2px 0 0; font-size: 16px; }
+  .svc-cta { align-self: flex-start; }
+
+  .svc-card-media { order: 1; position: relative; height: 34svh; min-height: 180px; overflow: hidden; background: var(--yc-graphite); }
+  .svc-card-media :global(picture), .svc-card-media :global(.svc-card-img) { display: block; width: 100%; height: 100%; }
+  .svc-card-media :global(.svc-card-img) { object-fit: cover; transition: transform .8s cubic-bezier(.2, .8, .2, 1); }
+  .svc-card:hover .svc-card-media :global(.svc-card-img) { transform: scale(1.04); }
+  /* Esquina recortada con el nombre del servicio */
+  .svc-card-corner {
     position: absolute;
-    left: 0;
     right: 0;
     bottom: 0;
-    height: 3px;
-    background: var(--yc-red);
-    transform: scaleX(0);
-    transform-origin: left;
-    transition: transform .45s cubic-bezier(.65, 0, .35, 1);
+    padding: 10px 16px 0 18px;
+    background: var(--yc-white);
+    font-size: 12px;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    color: var(--yc-black);
+    clip-path: polygon(14px 0, 100% 0, 100% 100%, 0 100%);
   }
-  .svc:hover::after { transform: scaleX(1); }
-  .svc-red::after { background: var(--yc-white); }
-  .svc-light:hover { border-color: var(--yc-black); }
-  .svc-text { margin: 0; color: var(--yc-body); font-size: 15px; line-height: 1.6; }
-  .svc-flag { margin: 0; font-size: 12px; letter-spacing: .1em; text-transform: uppercase; color: var(--yc-red-text); }
-  .svc-featured { border: 1px solid var(--yc-black); border-top: 4px solid var(--yc-red); }
-  .svc-featured .h3 { font-size: 26px; }
-  .svc-includes { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--yc-line); }
-  .svc-includes li { padding: 10px 0 10px 22px; border-bottom: 1px solid var(--yc-line); font-size: 15px; position: relative; }
-  .svc-includes li::before { content: ""; position: absolute; left: 0; top: 50%; width: 10px; height: 2px; background: var(--yc-red); }
-  .svc-specs { display: flex; flex-wrap: wrap; gap: 8px 24px; margin: auto 0 0; padding-top: 8px; }
-  .svc-specs dt { font-size: 11px; font-weight: 500; letter-spacing: .1em; text-transform: uppercase; color: var(--yc-slate); }
-  .svc-specs dd { margin: 2px 0 0; font-size: 15px; }
-  .svc-cta { align-self: flex-start; }
-  .svc-dark { background: var(--yc-black); border-color: var(--yc-black); color: var(--yc-white); }
-  .svc-dark .svc-text { color: var(--yc-silver); }
-  .svc-dark .svc-specs dt { color: var(--yc-steel); }
-  .svc-red { background: var(--yc-red); border-color: var(--yc-red); color: var(--yc-white); justify-content: center; }
-  .svc-red .svc-text { color: var(--yc-white); }
+
+  .svc-card-featured { border-color: var(--yc-black); box-shadow: inset 0 4px 0 var(--yc-red); }
+  .svc-card-dark { background: var(--yc-black); border-color: var(--yc-black); color: var(--yc-white); }
+  .svc-card-dark .svc-text { color: var(--yc-silver); }
+  .svc-card-dark .svc-specs dt, .svc-card-dark .svc-card-num span { color: var(--yc-steel); }
+  .svc-card-dark .svc-card-num { color: var(--yc-red); }
+  .svc-card-dark .svc-card-corner { background: var(--yc-black); color: var(--yc-white); }
+  .svc-card-red { background: var(--yc-red); border-color: var(--yc-red); color: var(--yc-white); grid-template-rows: 1fr; height: auto; min-height: 46svh; }
+  .svc-card-red .svc-card-copy { order: 0; justify-content: center; padding: 40px 24px; }
+  .svc-card-red .svc-card-num, .svc-card-red .svc-text { color: var(--yc-white); }
+  .svc-card-red .svc-card-title { font-size: clamp(30px, 8vw, 72px); max-width: 14ch; }
+
   .svc-note { margin: 24px 0 0; font-size: 14px; color: var(--yc-slate); }
 
   .btn-white { background: var(--yc-white); color: var(--yc-black); }
   .btn-white:hover { background: var(--yc-black); color: var(--yc-white); }
+
+  @media (min-width: 1024px) {
+    .svc-card {
+      --top: calc(112px + var(--i) * 16px);
+      grid-template-rows: none;
+      grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+      height: min(calc(100vh - var(--top) - 32px), 680px);
+    }
+    .svc-card-copy { order: 0; padding: 44px 44px 40px; gap: 18px; }
+    .svc-card-title { font-size: clamp(28px, 2.7vw, 46px); }
+    .svc-card-media { order: 0; height: auto; }
+    .svc-includes { display: block; }
+    .svc-card-red { grid-template-columns: 1fr; height: min(calc(100vh - var(--top) - 32px), 520px); }
+    .svc-card-red .svc-card-copy { padding: 64px; }
+    .svc-card-corner { padding: 14px 22px 0 26px; font-size: 13px; }
+  }
+  /* Móvil: cada tarjeta cabe completa en la pantalla (texto recortado a 4 líneas) */
+  @media (max-width: 1023px) {
+    .svc-card-media { height: 28svh; min-height: 150px; }
+    .svc-card-copy { gap: 12px; padding: 20px 20px 22px; }
+    .svc-text { display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
+  }
+  @media (max-width: 1023px) and (max-height: 700px) {
+    .svc-text { -webkit-line-clamp: 3; }
+    .svc-card-media { height: 24svh; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .svc-card { position: relative; top: auto; height: auto; max-height: none; margin-bottom: 16px; }
+    .svc-card-media { height: 260px; }
+  }
 
   /* FRANJA DE PERSONALIZACIÓN: texto arriba, la foto de los cuatro acabados debajo */
   .acabados { background: var(--yc-black); color: var(--yc-white); overflow: hidden; }
