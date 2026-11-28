@@ -14,7 +14,7 @@
   --yc-white: #FFFFFF;
 
   --font-display: "Archivo", sans-serif;
-  --font-body: "Rubik", sans-serif;
+  --font-body: "Hanken Grotesk", sans-serif;
   --font-mono: "IBM Plex Mono", monospace;
 
   --container: 1760px;
@@ -41,6 +41,7 @@ body {
   background: var(--yc-bg);
   color: var(--yc-black);
   font-family: var(--font-body);
+  font-weight: 500;
   font-size: 16px;
   line-height: 1.6;
   -webkit-font-smoothing: antialiased;
