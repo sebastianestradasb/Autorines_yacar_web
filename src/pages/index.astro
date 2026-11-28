@@ -4,6 +4,8 @@ import Base from "../layouts/Base.astro";
 import Header from "../components/Header.astro";
 import Footer from "../components/Footer.astro";
 import heroTorno from "../assets/hero-torno.jpg";
+import rinesAcabados from "../assets/ia/rines-acabados.jpg";
+import rinDiamantado from "../assets/ia/rin-diamantado.jpg";
 import Proceso from "../components/Proceso.astro";
 import Galeria from "../components/Galeria.astro";
 import { site, whatsappUrl } from "../data/site";
@@ -108,6 +110,36 @@ const mapEmbed = `https://www.google.com/maps?q=${encodeURIComponent("Calle 63 #
         </div>
 
         <p class="svc-note">No trabajamos rines de moto. Los precios se confirman después del diagnóstico.</p>
+      </div>
+    </section>
+
+    <!-- FRANJA: PERSONALIZACIÓN (imagen de cuatro acabados) -->
+    <section class="acabados" aria-labelledby="acabados-title">
+      <div class="container acabados-copy">
+        <div>
+          <p class="eyebrow eyebrow-dark">Personalización</p>
+          <h2 class="h2" id="acabados-title">Si lo quiere diferente, lo personalizamos</h2>
+        </div>
+        <div class="acabados-side">
+          <ul class="acabados-tags">
+            <li>Colores</li>
+            <li>Bitono</li>
+            <li>Diamantado de fábrica</li>
+            <li>Calipers</li>
+          </ul>
+          <a class="btn btn-primary" href={whatsappUrl("Hola, quiero personalizar mis rines.")} target="_blank" rel="noopener">Cotizar personalización</a>
+        </div>
+      </div>
+      <div class="acabados-media">
+        <Picture
+          src={rinesAcabados}
+          alt="Cuatro rines con acabados distintos: negro con caras diamantadas, negro mate bitono, gris con filo rojo y blanco con radios negros"
+          formats={["avif", "webp"]}
+          widths={[800, 1200, 1600, 2000]}
+          sizes="100vw"
+          loading="lazy"
+          class="acabados-img"
+        />
       </div>
     </section>
 
@@ -270,17 +302,33 @@ const mapEmbed = `https://www.google.com/maps?q=${encodeURIComponent("Calle 63 #
       </div>
     </section>
 
+    <!-- LLAMADO FINAL (imagen del rin diamantado) -->
+    <section class="cta-banner" aria-labelledby="cta-title">
+      <Picture
+        src={rinDiamantado}
+        alt=""
+        formats={["avif", "webp"]}
+        widths={[800, 1200, 1600, 2000]}
+        sizes="100vw"
+        loading="lazy"
+        class="cta-bg"
+      />
+      <div class="container cta-copy">
+        <h2 class="h2" id="cta-title">¿Sus rines tienen golpes, fisuras o rayones?</h2>
+        <p class="lead">Envíenos una foto por WhatsApp y le decimos qué se puede hacer y cuánto cuesta.</p>
+        <a class="btn btn-primary" href={whatsappUrl()} target="_blank" rel="noopener">Cotizar por WhatsApp</a>
+      </div>
+    </section>
+
     <!-- CONTACTO -->
     <section class="contacto" id="contacto" aria-labelledby="contacto-title">
       <div class="container contacto-grid">
         <div class="contacto-copy">
-          <h2 class="h2" id="contacto-title">¿Sus rines tienen golpes, fisuras o rayones?</h2>
-          <p class="contacto-lead">Envíenos una foto por WhatsApp y le decimos qué se puede hacer y cuánto cuesta.</p>
-          <a class="btn btn-white" href={whatsappUrl()} target="_blank" rel="noopener">Cotizar por WhatsApp</a>
+          <h2 class="h2" id="contacto-title">Visítenos o escríbanos</h2>
+          <p class="contacto-lead">{site.address}. Recogemos y entregamos sus rines en Bogotá y alrededores.</p>
         </div>
 
         <div class="contacto-card">
-          <h3 class="h3">Visítenos o escríbanos</h3>
           <dl class="contact-data">
             <div><dt class="data">Dirección</dt><dd>{site.address}</dd></div>
             <div>
@@ -439,8 +487,64 @@ const mapEmbed = `https://www.google.com/maps?q=${encodeURIComponent("Calle 63 #
   .btn-white { background: var(--yc-white); color: var(--yc-black); }
   .btn-white:hover { background: var(--yc-black); color: var(--yc-white); }
 
+  /* FRANJA DE PERSONALIZACIÓN: texto arriba, la foto de los cuatro acabados debajo */
+  .acabados { background: var(--yc-black); color: var(--yc-white); overflow: hidden; }
+  .acabados-copy { position: relative; z-index: 1; display: grid; gap: 28px; padding-block: 72px 32px; }
+  .acabados-copy .h2 { color: var(--yc-white); max-width: 18ch; }
+  .acabados-tags { list-style: none; margin: 0 0 28px; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+  .acabados-tags li {
+    font-family: var(--font-display);
+    font-stretch: 112%;
+    font-weight: 600;
+    font-size: 12px;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    padding: 8px 14px;
+    border: 1px solid var(--yc-slate);
+    color: var(--yc-silver);
+  }
+  .acabados-media { aspect-ratio: 4 / 3; overflow: hidden; }
+  .acabados :global(.acabados-img), .acabados :global(picture) { display: block; width: 100%; height: 100%; }
+  .acabados :global(.acabados-img) { object-fit: cover; object-position: center 70%; }
+  @media (min-width: 1024px) {
+    .acabados-copy { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: end; gap: 64px; padding-block: 112px 48px; }
+    .acabados-side { justify-self: end; max-width: 520px; }
+    .acabados-media { aspect-ratio: 2.1 / 1; }
+  }
+
+  /* LLAMADO FINAL */
+  .cta-banner {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    background: var(--yc-black);
+    color: var(--yc-white);
+    min-height: 560px;
+    display: flex;
+    align-items: flex-end;
+    padding-block: 64px;
+  }
+  .cta-banner :global(.cta-bg), .cta-banner :global(picture:has(.cta-bg)) {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: -2;
+  }
+  .cta-banner :global(.cta-bg) { object-fit: cover; object-position: 70% center; }
+  .cta-banner::before { content: ""; position: absolute; inset: 0; z-index: -1; background: rgba(15, 15, 16, .55); }
+  .cta-copy { width: 100%; }
+  .cta-copy .h2 { color: var(--yc-white); max-width: 16ch; margin-bottom: 20px; }
+  .cta-copy .lead { color: var(--yc-silver); max-width: 44ch; margin-bottom: 32px; }
+  @media (min-width: 960px) {
+    .cta-banner { min-height: min(80vh, 760px); align-items: center; }
+    .cta-banner::before { background: none; }
+    .cta-banner :global(.cta-bg) { object-position: right center; }
+    .cta-copy > * { max-width: min(46%, 640px); }
+  }
+
   /* POR QUÉ */
-  .porque { padding-block: 0 96px; }
+  .porque { padding-block: 96px; }
   .porque-grid { display: grid; gap: 8px; }
   .reasons { list-style: none; margin: 0; padding: 0; display: grid; border-top: 1px solid var(--yc-black); }
   .reason { padding: 24px 0; border-bottom: 1px solid var(--yc-line); }
@@ -649,7 +753,7 @@ const mapEmbed = `https://www.google.com/maps?q=${encodeURIComponent("Calle 63 #
       entries.forEach((e) => (e.isIntersecting ? visible.add(e.target) : visible.delete(e.target)));
       float.classList.toggle("is-hidden", visible.size > 0);
     });
-    document.querySelectorAll(".hero-actions, .contacto").forEach((el) => io.observe(el));
+    document.querySelectorAll(".hero-actions, .cta-banner, .contacto").forEach((el) => io.observe(el));
   }
 
   // Video del torno: se reproduce solo cuando está en pantalla y sin movimiento reducido

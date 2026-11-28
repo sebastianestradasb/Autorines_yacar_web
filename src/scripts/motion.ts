@@ -110,6 +110,9 @@ if (!reduce) {
     ".faq-item",
     ".contact-data > div",
     ".values span",
+    ".acabados-tags li",
+    ".acabados-copy .btn",
+    ".cta-copy .btn",
     ".svc-note",
     ".trabajos-cta",
     ".proceso-close",
@@ -145,6 +148,21 @@ if (!reduce) {
         ease: "power4.inOut",
         scrollTrigger: { trigger: el, start: "top 88%", once: true },
       }
+    );
+  });
+
+  /* ---------- Imágenes grandes: zoom lento + paralaje mientras se recorren ---------- */
+  [
+    [".acabados", ".acabados-img"],
+    [".cta-banner", ".cta-bg"],
+  ].forEach(([sectionSel, imgSel]) => {
+    const sec = document.querySelector(sectionSel);
+    const img = sec?.querySelector(imgSel);
+    if (!sec || !img) return;
+    gsap.fromTo(
+      img,
+      { scale: 1.2, yPercent: -6 },
+      { scale: 1, yPercent: 6, ease: "none", scrollTrigger: { trigger: sec, start: "top bottom", end: "bottom top", scrub: true } }
     );
   });
 
