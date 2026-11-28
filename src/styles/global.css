@@ -15,7 +15,7 @@
 
   --font-display: "Archivo", sans-serif;
   --font-body: "Hanken Grotesk", sans-serif;
-  --font-mono: "IBM Plex Mono", monospace;
+  --font-label: "Chakra Petch", sans-serif;
 
   --container: 1760px;
   --gutter: 16px;
@@ -85,9 +85,9 @@ a { color: inherit; }
 }
 
 .eyebrow {
-  font-family: var(--font-mono);
-  font-weight: 500;
-  font-size: 12px;
+  font-family: var(--font-label);
+  font-weight: 600;
+  font-size: 13px;
   letter-spacing: .1em;
   text-transform: uppercase;
   color: var(--yc-red-text);
@@ -95,7 +95,7 @@ a { color: inherit; }
 }
 
 .lead { font-size: 18px; line-height: 1.6; color: var(--yc-body); margin: 0; }
-.data { font-family: var(--font-mono); font-weight: 500; }
+.data { font-family: var(--font-label); font-weight: 600; }
 
 .btn {
   display: inline-flex;
