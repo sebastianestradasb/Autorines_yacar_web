@@ -53,6 +53,54 @@ if (!reduce) {
       .from(hero.querySelector(".lead"), { opacity: 0, y: 20, duration: 0.8 }, 0.75)
       .from($$(".hero-actions .btn", hero), { opacity: 0, y: 20, duration: 0.7, stagger: 0.1 }, 0.9);
 
+    /* Video del torno: arranca en loop lento y se acelera con la velocidad del scroll
+       (el rin gira más rápido y saltan más chispas). Móvil y escritorio tienen su propio video. */
+    const video = hero.querySelector<HTMLVideoElement>(".hero-video");
+    if (video) {
+      const mobile = window.matchMedia("(max-width: 767px)").matches;
+      const saveData = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData;
+      if (!saveData) {
+        video.src = (mobile ? video.dataset.srcMobile : video.dataset.srcDesktop) || "";
+        video.preload = "auto";
+        const base = 0.6;
+        video.playbackRate = base;
+        video.addEventListener("playing", () => video.classList.add("is-ready"), { once: true });
+        video.play().catch(() => {});
+
+        // Pausa fuera de pantalla para no gastar batería
+        new IntersectionObserver(([e]) => (e.isIntersecting ? video.play().catch(() => {}) : video.pause())).observe(hero);
+
+        // Velocidad del video según la velocidad del scroll; vuelve sola al ritmo lento
+        let rate = base;
+        let lastY = window.scrollY;
+        let lastT = performance.now();
+        window.addEventListener(
+          "scroll",
+          () => {
+            const now = performance.now();
+            const v = Math.abs(window.scrollY - lastY) / Math.max(now - lastT, 1); // px por ms
+            lastY = window.scrollY;
+            lastT = now;
+            if (window.scrollY > hero.offsetHeight) return;
+            rate = Math.max(rate, Math.min(base + v * 1.6, 3));
+            video.playbackRate = rate;
+          },
+          { passive: true }
+        );
+        setInterval(() => {
+          if (rate <= base) return;
+          rate = Math.max(base, rate - (rate - base) * 0.1 - 0.01);
+          video.playbackRate = rate;
+        }, 80);
+
+        gsap.to(video, {
+          yPercent: 14,
+          ease: "none",
+          scrollTrigger: { trigger: hero, start: "top top", end: "bottom top", scrub: true },
+        });
+      }
+    }
+
     // Al bajar, la foto se queda atrás y el texto se desvanece
     if (bg) {
       gsap.to(bg, {
