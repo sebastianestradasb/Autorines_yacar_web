@@ -50,6 +50,7 @@ const caliper = `M${p(28, 96)} A96 96 0 0 1 ${p(74, 96)} L${p(76, 132)} A132 132
         <p class="eyebrow proceso-eyebrow">Nuestro proceso</p>
         <h2 class="h2" id="proceso-title"><span>Así recuperamos</span> <span>su rin, paso a paso</span></h2>
       </div>
+      <div class="proceso-dock">
       <div class="proceso-meta" aria-hidden="true">
         <span class="proceso-count data"><span data-current>01</span><span class="proceso-total"> / {pad(steps.length)}</span></span>
         <span class="proceso-bar"><span data-bar></span></span>
@@ -81,6 +82,7 @@ const caliper = `M${p(28, 96)} A96 96 0 0 1 ${p(74, 96)} L${p(76, 132)} A132 132
             <path d={caliper} class="w-caliper" />
           </svg>
         </div>
+      </div>
     </aside>
 
     <ol class="proceso-list">
@@ -113,7 +115,16 @@ const caliper = `M${p(28, 96)} A96 96 0 0 1 ${p(74, 96)} L${p(76, 132)} A132 132
 
   /* Rueda roja: va debajo del título y el contador (nunca encima del texto),
      asomando por el borde izquierdo; gira con el scroll y se inclina hacia el cursor */
-  .rim-wrap { display: none; }
+  .rim-wrap {
+    position: absolute;
+    left: 0;
+    top: 50%;
+    width: 300px;
+    aspect-ratio: 1;
+    translate: -50% -50%;
+    opacity: .9;
+    pointer-events: none;
+  }
   .rim { width: 100%; height: 100%; overflow: visible; }
 
   .rim circle, .rim path, .rim polygon { stroke: var(--yc-red); stroke-width: 1.4; vector-effect: non-scaling-stroke; }
@@ -138,17 +149,26 @@ const caliper = `M${p(28, 96)} A96 96 0 0 1 ${p(74, 96)} L${p(76, 132)} A132 132
   .proceso-head .h2 { color: var(--yc-red); }
   .proceso-eyebrow { color: var(--yc-silver); }
 
-  .proceso-meta {
+  /* Móvil: barra fija bajo el menú con media rueda girando a la izquierda + contador y barra */
+  .proceso-dock {
     position: sticky;
     top: 72px;
     z-index: 2;
+    height: 128px;
+    margin-top: 28px;
+    margin-inline: calc(var(--gutter) * -1);
+    overflow: hidden;
+    background: var(--yc-black);
+    border-bottom: 1px solid var(--yc-line-dark);
+  }
+  .proceso-meta {
+    position: relative;
+    z-index: 1;
     display: flex;
     align-items: center;
     gap: 16px;
-    margin-top: 32px;
-    padding-block: 14px;
-    background: var(--yc-black);
-    border-bottom: 1px solid var(--yc-line-dark);
+    height: 100%;
+    padding-inline: 160px var(--gutter);
   }
   .proceso-count { font-size: 15px; color: var(--yc-white); white-space: nowrap; }
   .proceso-total { color: var(--yc-steel); }
@@ -212,7 +232,10 @@ const caliper = `M${p(28, 96)} A96 96 0 0 1 ${p(74, 96)} L${p(76, 132)} A132 132
     }
     .proceso-head .h2 { font-size: clamp(24px, 2.05vw, 42px); line-height: 1.04; }
     .proceso-head .h2 span { white-space: nowrap; }
+    .proceso-dock { position: static; height: auto; margin: 40px 0 0; overflow: visible; background: none; border: 0; }
     .rim-wrap {
+      position: relative;
+      top: auto;
       display: block;
       width: min(72vh, 680px);
       aspect-ratio: 1;
@@ -221,7 +244,7 @@ const caliper = `M${p(28, 96)} A96 96 0 0 1 ${p(74, 96)} L${p(76, 132)} A132 132
       opacity: .65;
       pointer-events: none;
     }
-    .proceso-meta { position: static; background: none; border: 0; margin-top: 40px; padding: 0; max-width: 360px; }
+    .proceso-meta { height: auto; padding: 0; max-width: 360px; }
     .proceso-count { font-size: 18px; }
     .proceso-list { padding-block: 30vh 34vh; }
     .step { padding-block: 22px; gap: 24px; }
@@ -281,7 +304,7 @@ const caliper = `M${p(28, 96)} A96 96 0 0 1 ${p(74, 96)} L${p(76, 132)} A132 132
     // Rueda de fondo: rin y disco giran con el scroll; el caliper queda fijo
     const rim = section.querySelector<SVGGElement>("[data-rim]");
     const disc = section.querySelector<SVGGElement>("[data-disc]");
-    const wrap = section.querySelector<HTMLElement>("[data-rim-wrap]");
+    const wrap = section.querySelector<SVGSVGElement>("[data-rim-wrap] .rim");
     if (rim && disc && wrap) {
       gsap.timeline({
         scrollTrigger: { trigger: section, start: "top bottom", end: "bottom top", scrub: 0.6 },
