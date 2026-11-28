@@ -9,6 +9,11 @@ const year = new Date().getFullYear();
       <img src="/logo-yacar-invertido.png" alt="Autorines Yacar S.A.S" width="91" height="64" loading="lazy" />
       <p>Reparación, restauración y personalización de rines en Bogotá desde 2003.</p>
     </div>
+    <ul class="footer-contact">
+      <li>{site.address}</li>
+      <li><a href={`https://wa.me/${site.whatsappNumber}`} target="_blank" rel="noopener">WhatsApp {site.whatsappDisplay}</a></li>
+      <li><a href={`mailto:${site.email}`}>{site.email}</a></li>
+    </ul>
     <ul class="social">
       <li><a href={site.social.instagram} target="_blank" rel="noopener">Instagram</a></li>
       <li><a href={site.social.tiktok} target="_blank" rel="noopener">TikTok</a></li>
@@ -30,6 +35,9 @@ const year = new Date().getFullYear();
   }
   .footer-inner img { height: 64px; width: auto; margin-bottom: 16px; }
   .footer-inner p { margin: 0; max-width: 40ch; }
+  .footer-contact { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; font-size: 15px; }
+  .footer-contact a { color: var(--yc-silver); text-decoration: none; }
+  .footer-contact a:hover { color: var(--yc-white); text-decoration: underline; text-decoration-color: var(--yc-red); }
   .social { list-style: none; margin: 0; padding: 0; display: flex; gap: 24px; }
   .social a { color: var(--yc-white); text-decoration: none; font-family: var(--font-display); font-stretch: 112%; font-weight: 600; font-size: 13px; letter-spacing: .08em; text-transform: uppercase; }
   .social a:hover { text-decoration: underline; text-decoration-color: var(--yc-red); text-decoration-thickness: 2px; }

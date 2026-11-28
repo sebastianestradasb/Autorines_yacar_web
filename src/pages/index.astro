@@ -1,77 +1,578 @@
 ---
+import { Picture } from "astro:assets";
 import Base from "../layouts/Base.astro";
 import Header from "../components/Header.astro";
 import Footer from "../components/Footer.astro";
-import { whatsappUrl } from "../data/site";
+import Comparador from "../components/Comparador.astro";
+import Proceso from "../components/Proceso.astro";
+import Galeria from "../components/Galeria.astro";
+import { site, whatsappUrl } from "../data/site";
+import { trust, services, reasons, machines, brands, timeline, audiences, faqs } from "../data/content";
 
-const trust = [
-  { label: "Experiencia", value: "+20 años", text: "Restaurando rines desde 2003" },
-  { label: "Préstamo", value: "+200 rines", text: "Siga usando su vehículo mientras trabajamos" },
-  { label: "Domicilio", value: "Bogotá", text: "Recogemos y entregamos en Bogotá y alrededores" },
-  { label: "Garantía", value: "1 año", text: "En restauración, pintura y reconstrucción" },
-];
+import fachada from "../assets/fotos/taller-fachada.jpg";
+import interior from "../assets/fotos/taller-interior.jpg";
+import cnc from "../assets/fotos/maquina-cnc.jpg";
+import abrasiva from "../assets/fotos/maquina-abrasiva.jpg";
+import cabina from "../assets/fotos/maquina-cabina.jpg";
+import { getImage } from "astro:assets";
+
+const poster = await getImage({ src: cnc, width: 900, format: "webp" });
+const mapEmbed = `https://www.google.com/maps?q=${encodeURIComponent("Calle 63 #26-28, Bogotá, Colombia")}&output=embed`;
 ---
 
 <Base>
+  <a class="skip" href="#servicios">Saltar al contenido</a>
   <Header />
 
   <main>
-    <section class="hero">
-      <div class="container hero-inner">
-        <p class="eyebrow">Taller especializado en Bogotá · Desde 2003</p>
-        <h1 class="h1">Expertos en restauración de rines</h1>
-        <p class="lead">
-          Reparamos, restauramos y personalizamos sus rines con maquinaria especializada y más de 20 años de
-          experiencia. Sus rines vuelven a verse y funcionar como deben, sin tener que comprar un juego nuevo.
-        </p>
-        <div class="hero-actions">
-          <a class="btn btn-primary" href={whatsappUrl()} target="_blank" rel="noopener">Cotizar por WhatsApp</a>
-          <a class="btn btn-secondary" href="#trabajos">Ver trabajos</a>
+    <!-- HERO -->
+    <section class="hero" id="inicio" aria-labelledby="hero-title">
+      <div class="container hero-grid">
+        <div class="hero-copy">
+          <p class="eyebrow">Taller especializado en Bogotá · Desde 2003</p>
+          <h1 class="h1" id="hero-title">Expertos en restauración de rines</h1>
+          <p class="lead">
+            Reparamos, restauramos y personalizamos sus rines con maquinaria especializada y más de 20 años de
+            experiencia. Sus rines vuelven a verse y funcionar como deben, sin tener que comprar un juego nuevo.
+          </p>
+          <div class="hero-actions">
+            <a class="btn btn-primary" href={whatsappUrl()} target="_blank" rel="noopener">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2c-1.5 0-3-.4-4.3-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.2-.2-.5-.3z"/></svg>
+              Cotizar por WhatsApp
+            </a>
+            <a class="btn btn-secondary" href="#trabajos">Ver trabajos</a>
+          </div>
+        </div>
+        <div class="hero-visual">
+          <Comparador />
         </div>
       </div>
     </section>
 
+    <!-- FRANJA DE CONFIANZA -->
     <section class="trust" aria-label="Por qué confiar en nosotros">
-      <div class="container trust-grid">
+      <ul class="container trust-grid">
         {trust.map((item) => (
-          <div class="trust-cell">
-            <p class="trust-label data">{item.label}</p>
+          <li class="trust-cell">
             <p class="trust-value data">{item.value}</p>
             <p class="trust-text">{item.text}</p>
-          </div>
+          </li>
         ))}
+      </ul>
+    </section>
+
+    <!-- SERVICIOS -->
+    <section class="servicios" id="servicios" aria-labelledby="servicios-title">
+      <div class="container">
+        <div class="section-head">
+          <p class="eyebrow">Servicios</p>
+          <h2 class="h2" id="servicios-title">Todo lo que su rin necesita, en un solo taller</h2>
+          <p class="lead">Del golpe más leve a la fisura más complicada. Diagnosticamos cada rin y le decimos con claridad qué se puede hacer.</p>
+        </div>
+
+        <div class="svc-grid">
+          {services.map((s) => (
+            <article class:list={["svc", `svc-${s.tone}`]} id={`svc-${s.id}`}>
+              {s.tone === "featured" && <p class="svc-flag data">Servicio principal</p>}
+              <h3 class="h3">{s.title}</h3>
+              <p class="svc-text">{s.text}</p>
+              {s.includes && (
+                <ul class="svc-includes">
+                  {s.includes.map((inc) => <li>{inc}</li>)}
+                </ul>
+              )}
+              <dl class="svc-specs">
+                {s.specs.map((sp) => (
+                  <div>
+                    <dt class="data">{sp.label}</dt>
+                    <dd class="data">{sp.value}</dd>
+                  </div>
+                ))}
+              </dl>
+              <a class:list={["btn", s.tone === "dark" ? "btn-primary" : s.tone === "featured" ? "btn-primary" : "btn-secondary", "svc-cta"]} href={whatsappUrl(s.message)} target="_blank" rel="noopener">{s.cta}</a>
+            </article>
+          ))}
+
+          <article class="svc svc-red">
+            <h3 class="h3">¿No sabe qué necesita su rin?</h3>
+            <p class="svc-text">Envíenos una foto por WhatsApp. Lo revisamos y le decimos qué se puede hacer.</p>
+            <a class="btn btn-white svc-cta" href={whatsappUrl("Hola, no sé qué necesita mi rin. Les envío una foto.")} target="_blank" rel="noopener">Enviar foto</a>
+          </article>
+        </div>
+
+        <p class="svc-note">No trabajamos rines de moto. Los precios se confirman después del diagnóstico.</p>
       </div>
     </section>
 
-    <!-- Secciones en construcción: servicios, proceso, nosotros, trabajos, preguntas, contacto -->
-    <span id="servicios"></span><span id="nosotros"></span><span id="trabajos"></span><span id="preguntas"></span><span id="contacto"></span>
+    <!-- POR QUÉ ELEGIRNOS -->
+    <section class="porque" aria-labelledby="porque-title">
+      <div class="container porque-grid">
+        <div class="section-head porque-head">
+          <p class="eyebrow">Por qué elegirnos</p>
+          <h2 class="h2" id="porque-title">Arreglamos sus rines sin dejarlo a pie</h2>
+          <p class="lead">Sabemos que dejar el carro en un taller es un problema. Por eso hacemos el proceso fácil desde el primer mensaje.</p>
+        </div>
+        <ul class="reasons">
+          {reasons.map((r) => (
+            <li class="reason">
+              <h3 class="h3">{r.title}</h3>
+              <p>{r.text}</p>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+
+    <!-- PROCESO -->
+    <Proceso />
+
+    <!-- MAQUINARIA -->
+    <section class="maquinaria" aria-labelledby="maq-title">
+      <div class="container maq-grid">
+        <div class="maq-media">
+          <video
+            class="maq-video"
+            src="/video/torno-cnc.mp4"
+            poster={poster.src}
+            muted
+            loop
+            playsinline
+            preload="none"
+            aria-label="Torno CNC de Autorines Yacar diamantando un rin"
+            data-autoplay
+          ></video>
+          <div class="maq-thumbs">
+            <Picture src={abrasiva} alt="Rin dentro de la máquina de preparación abrasiva" formats={["avif", "webp"]} widths={[320, 560]} sizes="(min-width: 1024px) 22vw, 50vw" loading="lazy" />
+            <Picture src={cabina} alt="Rin recién pintado dentro de la cabina sellada" formats={["avif", "webp"]} widths={[320, 560]} sizes="(min-width: 1024px) 22vw, 50vw" loading="lazy" />
+          </div>
+        </div>
+        <div class="maq-copy">
+          <p class="eyebrow">Maquinaria</p>
+          <h2 class="h2" id="maq-title">La tecnología detrás de cada acabado</h2>
+          <ul class="machines">
+            {machines.map((m) => (
+              <li>
+                <h3 class="h3">{m.title}</h3>
+                <p>{m.text}</p>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- GALERÍA -->
+    <Galeria />
+
+    <!-- MARCAS -->
+    <section class="marcas" aria-labelledby="marcas-title">
+      <div class="container marcas-inner">
+        <h2 class="h3" id="marcas-title">Rines de gama media y alta</h2>
+        <ul class="marcas-list">
+          {brands.map((b) => <li>{b}</li>)}
+        </ul>
+        <p class="marcas-more">y muchas más marcas de carros y camionetas.</p>
+      </div>
+    </section>
+
+    <!-- HISTORIA -->
+    <section class="historia" id="nosotros" aria-labelledby="historia-title">
+      <div class="container historia-grid">
+        <div class="historia-copy">
+          <p class="eyebrow eyebrow-dark">Nuestra historia</p>
+          <h2 class="h2" id="historia-title">Más de dos décadas aprendiendo el oficio</h2>
+          <p>
+            Autorines Yacar nació en 2003 por iniciativa de Fredy Chávez, quien a sus 24 años empezó con un pequeño
+            negocio de llantas de segunda. Su amistad con una de las primeras empresas en Colombia dedicadas a la
+            reparación y el diamantado de rines despertó el interés por este oficio.
+          </p>
+          <p>
+            Empezamos con herramientas básicas y mucho aprendizaje en el taller. Con los años fuimos invirtiendo en la
+            tecnología que hoy nos permite hacer restauraciones profesionales, incluidos trabajos para concesionarios.
+          </p>
+          <p>Hoy somos una empresa familiar de 20 personas, especializada en reparación, restauración y personalización de rines.</p>
+          <p class="values"><span>Responsabilidad</span><span>Honradez</span><span>Sinceridad</span></p>
+        </div>
+
+        <div class="historia-side">
+          <ol class="timeline">
+            {timeline.map((t, i) => (
+              <li class:list={["tl", { "tl-now": i === timeline.length - 1 }]}>
+                <span class="tl-year data">{t.year}</span>
+                <p>{t.text}</p>
+              </li>
+            ))}
+          </ol>
+          <div class="historia-photos">
+            <Picture src={fachada} alt="Fachada del taller Autorines Yacar en la Calle 63" formats={["avif", "webp"]} widths={[400, 700]} sizes="(min-width: 1024px) 24vw, 50vw" loading="lazy" />
+            <Picture src={interior} alt="Interior del taller con la pared de rines" formats={["avif", "webp"]} widths={[400, 700]} sizes="(min-width: 1024px) 24vw, 50vw" loading="lazy" />
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PARA QUIÉN -->
+    <section class="clientes" aria-labelledby="clientes-title">
+      <div class="container clientes-grid">
+        <div class="section-head">
+          <p class="eyebrow">Para quién trabajamos</p>
+          <h2 class="h2" id="clientes-title">Atendemos a particulares y empresas</h2>
+          <a class="btn btn-secondary" href={whatsappUrl("Hola, escribo de parte de una empresa y quiero hablar sobre sus servicios de rines.")} target="_blank" rel="noopener">Hablemos de su empresa</a>
+        </div>
+        <ul class="audiences">
+          {audiences.map((a) => (
+            <li>
+              <h3 class="h3">{a.title}</h3>
+              <p>{a.text}</p>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+
+    <!-- PREGUNTAS -->
+    <section class="faq" id="preguntas" aria-labelledby="faq-title">
+      <div class="container faq-grid">
+        <div class="faq-head">
+          <p class="eyebrow">Preguntas frecuentes</p>
+          <h2 class="h2" id="faq-title">Lo que más nos preguntan</h2>
+          <p class="lead">¿Tiene otra duda? Escríbanos y le respondemos por WhatsApp.</p>
+        </div>
+        <div class="faq-list">
+          {faqs.map((f, i) => (
+            <details class="faq-item" name="faq" open={i === 0}>
+              <summary>
+                <span>{f.q}</span>
+                <span class="faq-icon" aria-hidden="true"></span>
+              </summary>
+              <p>{f.a}</p>
+            </details>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <!-- CONTACTO -->
+    <section class="contacto" id="contacto" aria-labelledby="contacto-title">
+      <div class="container contacto-grid">
+        <div class="contacto-copy">
+          <h2 class="h2" id="contacto-title">¿Sus rines tienen golpes, fisuras o rayones?</h2>
+          <p class="contacto-lead">Envíenos una foto por WhatsApp y le decimos qué se puede hacer y cuánto cuesta.</p>
+          <a class="btn btn-white" href={whatsappUrl()} target="_blank" rel="noopener">Cotizar por WhatsApp</a>
+        </div>
+
+        <div class="contacto-card">
+          <h3 class="h3">Visítenos o escríbanos</h3>
+          <dl class="contact-data">
+            <div><dt class="data">Dirección</dt><dd>{site.address}</dd></div>
+            <div>
+              <dt class="data">Horario</dt>
+              <dd>Lunes a viernes: 8:00 a.m. – 6:00 p.m.<br />Sábados: 8:00 a.m. – 5:00 p.m.</dd>
+            </div>
+            <div><dt class="data">WhatsApp</dt><dd><a href={whatsappUrl()} target="_blank" rel="noopener">{site.whatsappDisplay}</a></dd></div>
+            <div><dt class="data">Correo</dt><dd><a href={`mailto:${site.email}`}>{site.email}</a></dd></div>
+            <div><dt class="data">Domicilio</dt><dd>Bogotá y alrededores</dd></div>
+          </dl>
+          <iframe
+            class="map"
+            title="Mapa de Autorines Yacar, Calle 63 #26-28, Bogotá"
+            src={mapEmbed}
+            loading="lazy"
+            referrerpolicy="no-referrer-when-downgrade"
+          ></iframe>
+          <a class="btn btn-secondary map-btn" href={site.mapsUrl} target="_blank" rel="noopener">Cómo llegar (Google Maps)</a>
+        </div>
+      </div>
+    </section>
   </main>
 
   <Footer />
+
+  <a class="wa-float" href={whatsappUrl()} target="_blank" rel="noopener" aria-label="¿Cotizamos sus rines? Escríbanos por WhatsApp">
+    <svg viewBox="0 0 24 24" width="26" height="26" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2c-1.5 0-3-.4-4.3-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.2-.2-.5-.3z"/></svg>
+    <span class="wa-label">¿Cotizamos sus rines?</span>
+  </a>
 </Base>
 
 <style>
-  .hero { padding-block: 64px 72px; }
-  .hero-inner { max-width: 880px; margin-inline: 0; }
-  .hero .h1 { margin-bottom: 24px; }
-  .hero .lead { max-width: 60ch; }
+  .skip { position: absolute; left: -9999px; top: 0; z-index: 100; background: var(--yc-red); color: var(--yc-white); padding: 12px 16px; }
+  .skip:focus { left: 16px; top: 16px; }
+
+  section[id] { scroll-margin-top: 72px; }
+  @media (min-width: 1024px) { section[id] { scroll-margin-top: 88px; } }
+
+  .section-head { max-width: 720px; margin-bottom: 40px; }
+  .section-head .h2 { margin-bottom: 20px; }
+
+  /* HERO */
+  .hero { padding-block: 40px 56px; }
+  .hero-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 40px; align-items: center; }
+  .hero-copy .h1 { margin-bottom: 24px; }
+  .hero-copy .lead { max-width: 52ch; }
   .hero-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 32px; }
+  @media (min-width: 960px) {
+    .hero { padding-block: 72px 88px; }
+    .hero-grid { grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr); gap: 64px; }
+    .hero-visual { max-width: 520px; justify-self: end; width: 100%; }
+  }
 
+  /* CONFIANZA */
   .trust { background: var(--yc-black); color: var(--yc-white); }
-  .trust-grid { display: grid; grid-template-columns: 1fr; }
-  .trust-cell { padding: 28px var(--gutter); border-bottom: 1px solid var(--yc-line-dark); margin-inline: calc(var(--gutter) * -1); }
-  .trust-cell:last-child { background: var(--yc-red); border-bottom: 0; }
+  .trust-grid { list-style: none; margin: 0 auto; display: grid; grid-template-columns: repeat(2, 1fr); }
+  .trust-cell { padding: 24px 16px; border-right: 1px solid var(--yc-line-dark); border-bottom: 1px solid var(--yc-line-dark); }
+  .trust-cell:nth-child(2n) { border-right: 0; }
+  .trust-cell:last-child { background: var(--yc-red); border-color: var(--yc-red); }
   .trust-cell p { margin: 0; }
-  .trust-label { font-size: 12px; letter-spacing: .1em; text-transform: uppercase; color: var(--yc-steel); }
-  .trust-cell:last-child .trust-label { color: var(--yc-white); }
-  .trust-value { font-size: 22px; margin-block: 6px; }
-  .trust-text { font-size: 15px; color: var(--yc-silver); }
+  .trust-value { font-size: clamp(20px, 2.4vw, 28px); margin-bottom: 6px; }
+  .trust-text { font-size: 14px; line-height: 1.45; color: var(--yc-silver); }
   .trust-cell:last-child .trust-text { color: var(--yc-white); }
-
-  @media (min-width: 768px) {
-    .hero { padding-block: 96px 104px; }
+  @media (min-width: 900px) {
     .trust-grid { grid-template-columns: repeat(4, 1fr); padding-inline: 0; }
-    .trust-cell { margin-inline: 0; border-bottom: 0; border-right: 1px solid var(--yc-line-dark); }
+    .trust-cell { padding: 32px 28px; border-bottom: 0; }
+    .trust-cell:nth-child(2n) { border-right: 1px solid var(--yc-line-dark); }
     .trust-cell:last-child { border-right: 0; }
   }
+
+  /* SERVICIOS */
+  .servicios { padding-block: 96px; }
+  .svc-grid { display: grid; gap: 16px; }
+  @media (min-width: 768px) { .svc-grid { grid-template-columns: repeat(2, 1fr); } }
+  @media (min-width: 1100px) {
+    .svc-grid { grid-template-columns: repeat(3, 1fr); }
+    .svc-featured { grid-row: span 2; }
+  }
+  .svc {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    padding: 32px 28px;
+    background: var(--yc-white);
+    border: 1px solid var(--yc-line);
+  }
+  .svc-text { margin: 0; color: var(--yc-body); font-size: 15px; line-height: 1.6; }
+  .svc-flag { margin: 0; font-size: 12px; letter-spacing: .1em; text-transform: uppercase; color: var(--yc-red-text); }
+  .svc-featured { border: 1px solid var(--yc-black); border-top: 4px solid var(--yc-red); }
+  .svc-featured .h3 { font-size: 26px; }
+  .svc-includes { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--yc-line); }
+  .svc-includes li { padding: 10px 0 10px 22px; border-bottom: 1px solid var(--yc-line); font-size: 15px; position: relative; }
+  .svc-includes li::before { content: ""; position: absolute; left: 0; top: 50%; width: 10px; height: 2px; background: var(--yc-red); }
+  .svc-specs { display: flex; flex-wrap: wrap; gap: 8px 24px; margin: auto 0 0; padding-top: 8px; }
+  .svc-specs dt { font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: var(--yc-slate); }
+  .svc-specs dd { margin: 2px 0 0; font-size: 15px; }
+  .svc-cta { align-self: flex-start; }
+  .svc-dark { background: var(--yc-black); border-color: var(--yc-black); color: var(--yc-white); }
+  .svc-dark .svc-text { color: var(--yc-silver); }
+  .svc-dark .svc-specs dt { color: var(--yc-steel); }
+  .svc-red { background: var(--yc-red); border-color: var(--yc-red); color: var(--yc-white); justify-content: center; }
+  .svc-red .svc-text { color: var(--yc-white); }
+  .svc-note { margin: 24px 0 0; font-size: 14px; color: var(--yc-slate); }
+
+  .btn-white { background: var(--yc-white); color: var(--yc-black); }
+  .btn-white:hover { background: var(--yc-black); color: var(--yc-white); }
+
+  /* POR QUÉ */
+  .porque { padding-block: 0 96px; }
+  .porque-grid { display: grid; gap: 8px; }
+  .reasons { list-style: none; margin: 0; padding: 0; display: grid; border-top: 1px solid var(--yc-black); }
+  .reason { padding: 24px 0; border-bottom: 1px solid var(--yc-line); }
+  .reason p { margin: 10px 0 0; color: var(--yc-body); font-size: 15px; }
+  @media (min-width: 768px) {
+    .reasons { grid-template-columns: repeat(2, 1fr); column-gap: 40px; }
+  }
+  @media (min-width: 1100px) {
+    .porque-grid { grid-template-columns: 5fr 7fr; gap: 64px; align-items: start; }
+    .porque-head { position: sticky; top: 120px; }
+  }
+
+  /* MAQUINARIA */
+  .maquinaria { padding-block: 96px; }
+  .maq-grid { display: grid; gap: 48px; }
+  .maq-media { display: grid; gap: 8px; grid-template-columns: 1fr 1fr; }
+  .maq-video { grid-column: 1 / -1; width: 100%; aspect-ratio: 4 / 5; object-fit: cover; background: var(--yc-graphite); display: block; max-height: 640px; }
+  .maq-thumbs { display: contents; }
+  .maq-thumbs :global(img) { width: 100%; aspect-ratio: 1; object-fit: cover; }
+  .machines { list-style: none; margin: 32px 0 0; padding: 0; border-top: 1px solid var(--yc-black); }
+  .machines li { padding: 20px 0; border-bottom: 1px solid var(--yc-line); }
+  .machines p { margin: 8px 0 0; color: var(--yc-body); font-size: 15px; }
+  @media (min-width: 1024px) {
+    .maq-grid { grid-template-columns: 1fr 1fr; gap: 72px; align-items: center; }
+  }
+
+  /* MARCAS */
+  .marcas { background: var(--yc-white); border-block: 1px solid var(--yc-line); padding-block: 40px; }
+  .marcas-inner { display: grid; gap: 16px; align-items: center; }
+  .marcas-inner .h3 { font-size: 14px; color: var(--yc-slate); }
+  .marcas-list { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px 32px; }
+  .marcas-list li {
+    font-family: var(--font-display);
+    font-stretch: 125%;
+    font-style: italic;
+    font-weight: 800;
+    font-size: clamp(22px, 3vw, 34px);
+    text-transform: uppercase;
+    color: var(--yc-black);
+  }
+  .marcas-more { margin: 0; font-size: 14px; color: var(--yc-slate); }
+  @media (min-width: 1024px) {
+    .marcas-inner { grid-template-columns: 200px 1fr auto; gap: 40px; }
+  }
+
+  /* HISTORIA */
+  .historia { background: var(--yc-black); color: var(--yc-silver); padding-block: 104px; }
+  .historia .h2 { color: var(--yc-white); margin-bottom: 28px; }
+  .eyebrow-dark { color: var(--yc-silver); }
+  .eyebrow-dark::before, .eyebrow-dark::after { color: var(--yc-red); }
+  .historia-grid { display: grid; gap: 56px; }
+  .historia-copy p { max-width: 60ch; margin: 0 0 16px; }
+  .values { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 28px !important; }
+  .values span {
+    font-family: var(--font-display);
+    font-stretch: 112%;
+    font-weight: 600;
+    font-size: 13px;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    color: var(--yc-white);
+    border: 1px solid var(--yc-line-dark);
+    padding: 8px 14px;
+  }
+  .timeline { list-style: none; margin: 0; padding: 0; border-left: 1px solid var(--yc-line-dark); }
+  .tl { position: relative; padding: 0 0 28px 28px; }
+  .tl::before { content: ""; position: absolute; left: -5px; top: 6px; width: 9px; height: 9px; background: var(--yc-black); border: 1px solid var(--yc-steel); }
+  .tl-now::before { background: var(--yc-red); border-color: var(--yc-red); }
+  .tl-year { display: block; font-size: 22px; color: var(--yc-white); margin-bottom: 4px; }
+  .tl p { margin: 0; font-size: 15px; max-width: 46ch; }
+  .historia-photos { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 16px; }
+  .historia-photos :global(img) { width: 100%; aspect-ratio: 3 / 4; object-fit: cover; }
+  @media (min-width: 1024px) {
+    .historia-grid { grid-template-columns: 1fr 1fr; gap: 80px; }
+  }
+
+  /* CLIENTES */
+  .clientes { padding-block: 96px; }
+  .clientes-grid { display: grid; gap: 16px; }
+  .clientes .section-head .btn { margin-top: 8px; }
+  .audiences { list-style: none; margin: 0; padding: 0; display: grid; gap: 0; border: 1px solid var(--yc-line); background: var(--yc-white); }
+  .audiences li { padding: 28px; border-bottom: 1px solid var(--yc-line); }
+  .audiences li:last-child { border-bottom: 0; }
+  .audiences p { margin: 10px 0 0; color: var(--yc-body); font-size: 15px; }
+  @media (min-width: 768px) {
+    .audiences { grid-template-columns: 1fr 1fr; }
+    .audiences li:nth-child(odd) { border-right: 1px solid var(--yc-line); }
+    .audiences li:nth-last-child(-n + 2) { border-bottom: 0; }
+  }
+  @media (min-width: 1100px) {
+    .clientes-grid { grid-template-columns: 5fr 7fr; gap: 64px; align-items: start; }
+  }
+
+  /* FAQ */
+  .faq { background: var(--yc-white); border-top: 1px solid var(--yc-line); padding-block: 96px; }
+  .faq-grid { display: grid; gap: 40px; }
+  .faq-head .h2 { margin-bottom: 20px; }
+  .faq-list { border-top: 1px solid var(--yc-black); }
+  .faq-item { border-bottom: 1px solid var(--yc-line); }
+  .faq-item summary {
+    list-style: none;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+    padding: 22px 0;
+    cursor: pointer;
+    font-family: var(--font-display);
+    font-stretch: 112%;
+    font-weight: 600;
+    font-size: 17px;
+  }
+  .faq-item summary::-webkit-details-marker { display: none; }
+  .faq-item summary:hover { color: var(--yc-red-text); }
+  .faq-icon { position: relative; flex: none; width: 16px; height: 16px; }
+  .faq-icon::before, .faq-icon::after { content: ""; position: absolute; left: 0; top: 7px; width: 16px; height: 2px; background: currentColor; transition: transform .2s ease; }
+  .faq-icon::after { transform: rotate(90deg); }
+  .faq-item[open] .faq-icon::after { transform: rotate(0deg); }
+  .faq-item[open] summary { color: var(--yc-black); }
+  .faq-item p { margin: 0 0 24px; color: var(--yc-body); max-width: 62ch; }
+  @media (min-width: 1024px) {
+    .faq-grid { grid-template-columns: 5fr 7fr; gap: 64px; }
+    .faq-head { position: sticky; top: 120px; align-self: start; }
+  }
+
+  /* CONTACTO */
+  .contacto { background: var(--yc-red); color: var(--yc-white); padding-block: 96px; }
+  .contacto .h2 { margin-bottom: 20px; }
+  .contacto-grid { display: grid; gap: 48px; }
+  .contacto-lead { font-size: 18px; margin: 0 0 32px; max-width: 44ch; }
+  .contacto-card { background: var(--yc-white); color: var(--yc-black); padding: 32px 28px; border: 1px solid var(--yc-black); }
+  .contact-data { margin: 20px 0 24px; display: grid; }
+  .contact-data > div { display: grid; grid-template-columns: 110px 1fr; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--yc-line); }
+  .contact-data dt { font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: var(--yc-slate); padding-top: 3px; }
+  .contact-data dd { margin: 0; font-size: 15px; }
+  .contact-data a { color: var(--yc-black); text-decoration-color: var(--yc-red); text-decoration-thickness: 2px; text-underline-offset: 3px; }
+  .map { width: 100%; height: 220px; border: 1px solid var(--yc-line); display: block; filter: grayscale(1); }
+  .map-btn { width: 100%; margin-top: 12px; }
+  @media (min-width: 1024px) {
+    .contacto-grid { grid-template-columns: 1fr 1fr; gap: 80px; align-items: center; }
+  }
+
+  /* BOTÓN FLOTANTE */
+  .wa-float {
+    position: fixed;
+    right: 16px;
+    bottom: 16px;
+    z-index: 40;
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    height: 56px;
+    padding: 0 16px;
+    background: var(--yc-red);
+    color: var(--yc-white);
+    text-decoration: none;
+    font-family: var(--font-display);
+    font-stretch: 125%;
+    font-weight: 800;
+    font-size: 12px;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    border: 2px solid var(--yc-white);
+    transition: transform .2s ease, opacity .2s ease;
+  }
+  .wa-float:hover { background: var(--yc-red-text); }
+  .wa-float.is-hidden { opacity: 0; transform: translateY(12px); pointer-events: none; }
+  .wa-label { display: none; }
+  @media (min-width: 768px) { .wa-label { display: inline; } .wa-float { right: 24px; bottom: 24px; } }
 </style>
+
+<script>
+  // Botón flotante: se oculta cuando el hero o el bloque de contacto ya muestran el botón de WhatsApp
+  const float = document.querySelector<HTMLElement>(".wa-float");
+  if (float) {
+    const visible = new Set<Element>();
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach((e) => (e.isIntersecting ? visible.add(e.target) : visible.delete(e.target)));
+      float.classList.toggle("is-hidden", visible.size > 0);
+    });
+    document.querySelectorAll(".hero-actions, .contacto").forEach((el) => io.observe(el));
+  }
+
+  // Video del torno: se reproduce solo cuando está en pantalla y sin movimiento reducido
+  const video = document.querySelector<HTMLVideoElement>("[data-autoplay]");
+  if (video) {
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (reduce) {
+      video.controls = true;
+    } else {
+      new IntersectionObserver(
+        ([entry]) => {
+          if (entry.isIntersecting) {
+            video.preload = "auto";
+            video.play().catch(() => (video.controls = true));
+          } else {
+            video.pause();
+          }
+        },
+        { threshold: 0.25 }
+      ).observe(video);
+    }
+  }
+</script>

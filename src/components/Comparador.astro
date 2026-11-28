@@ -1,0 +1,209 @@
+---
+import { Picture } from "astro:assets";
+import { comparePairs } from "../data/content";
+---
+
+<div class="cmp" data-cmp>
+  <div class="cmp-stage">
+    {comparePairs.map((pair, i) => (
+      <div class="cmp-pair" data-pair={pair.id} hidden={i !== 0}>
+        <Picture
+          src={pair.after}
+          alt={`${pair.alt} después de la restauración`}
+          formats={["avif", "webp"]}
+          widths={[480, 800, 1200]}
+          sizes="(min-width: 960px) 46vw, 100vw"
+          loading={i === 0 ? "eager" : "lazy"}
+          fetchpriority={i === 0 ? "high" : "auto"}
+          class="cmp-img"
+        />
+        <div class="cmp-before">
+          <Picture
+            src={pair.before}
+            alt={`${pair.alt} antes de la restauración`}
+            formats={["avif", "webp"]}
+            widths={[480, 800, 1200]}
+            sizes="(min-width: 960px) 46vw, 100vw"
+            loading={i === 0 ? "eager" : "lazy"}
+            class="cmp-img"
+          />
+        </div>
+      </div>
+    ))}
+
+    <span class="cmp-tag cmp-tag-before data" aria-hidden="true">Antes</span>
+    <span class="cmp-tag cmp-tag-after data" aria-hidden="true">Después</span>
+
+    <div class="cmp-divider" aria-hidden="true">
+      <span class="cmp-knob">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square">
+          <path d="M9 6l-6 6 6 6M15 6l6 6-6 6" />
+        </svg>
+      </span>
+    </div>
+
+    <input
+      class="cmp-range"
+      type="range"
+      min="0"
+      max="100"
+      value="50"
+      step="1"
+      aria-label="Deslice para comparar el antes y el después"
+    />
+  </div>
+
+  <div class="cmp-tabs" role="tablist" aria-label="Elegir trabajo">
+    {comparePairs.map((pair, i) => (
+      <button type="button" role="tab" class="cmp-tab" data-target={pair.id} aria-selected={i === 0 ? "true" : "false"}>
+        {pair.label}
+      </button>
+    ))}
+    <span class="cmp-hint data">Arrastre la línea roja</span>
+  </div>
+</div>
+
+<style>
+  .cmp { --pos: 50%; width: 100%; }
+  .cmp-stage {
+    position: relative;
+    aspect-ratio: 4 / 5;
+    background: var(--yc-graphite);
+    overflow: hidden;
+    border: 1px solid var(--yc-black);
+    user-select: none;
+  }
+  .cmp-pair, .cmp-before { position: absolute; inset: 0; }
+  .cmp-pair[hidden] { display: none; }
+  .cmp-before { clip-path: inset(0 calc(100% - var(--pos)) 0 0); }
+  .cmp :global(.cmp-img),
+  .cmp :global(picture) { display: block; width: 100%; height: 100%; }
+  .cmp :global(.cmp-img) { object-fit: cover; }
+
+  .cmp-divider {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: var(--pos);
+    width: 4px;
+    margin-left: -2px;
+    background: var(--yc-red);
+    pointer-events: none;
+  }
+  .cmp-knob {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 48px;
+    height: 48px;
+    margin: -24px 0 0 -24px;
+    border-radius: 50%;
+    background: var(--yc-red);
+    color: var(--yc-white);
+    display: grid;
+    place-items: center;
+    box-shadow: 0 0 0 4px rgba(255, 255, 255, .9);
+  }
+
+  .cmp-tag {
+    position: absolute;
+    top: 16px;
+    padding: 6px 10px;
+    font-size: 12px;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    pointer-events: none;
+  }
+  .cmp-tag-before { left: 16px; background: var(--yc-black); color: var(--yc-white); }
+  .cmp-tag-after { right: 16px; background: var(--yc-white); color: var(--yc-black); }
+
+  .cmp-range {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    opacity: 0;
+    cursor: ew-resize;
+    touch-action: pan-y;
+  }
+  .cmp-range:focus-visible ~ .cmp-divider,
+  .cmp-stage:has(.cmp-range:focus-visible) .cmp-knob { outline: 3px solid var(--yc-white); outline-offset: 2px; }
+
+  .cmp-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0;
+    margin-top: 12px;
+  }
+  .cmp-tab {
+    font-family: var(--font-display);
+    font-stretch: 112%;
+    font-weight: 600;
+    font-size: 13px;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    background: transparent;
+    color: var(--yc-slate);
+    border: 1px solid var(--yc-line);
+    margin-right: -1px;
+    padding: 10px 16px;
+    cursor: pointer;
+  }
+  .cmp-tab[aria-selected="true"] { background: var(--yc-black); color: var(--yc-white); border-color: var(--yc-black); position: relative; }
+  .cmp-tab:hover:not([aria-selected="true"]) { color: var(--yc-black); }
+  .cmp-hint { margin-left: auto; font-size: 12px; color: var(--yc-slate); padding-left: 12px; }
+</style>
+
+<script>
+  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  document.querySelectorAll<HTMLElement>("[data-cmp]").forEach((root) => {
+    const range = root.querySelector<HTMLInputElement>(".cmp-range")!;
+    const tabs = root.querySelectorAll<HTMLButtonElement>(".cmp-tab");
+    const pairs = root.querySelectorAll<HTMLElement>(".cmp-pair");
+    let touched = false;
+
+    const set = (v: number) => {
+      root.style.setProperty("--pos", `${v}%`);
+      range.value = String(Math.round(v));
+      range.setAttribute("aria-valuetext", `${Math.round(v)}% antes`);
+    };
+
+    range.addEventListener("input", () => {
+      touched = true;
+      set(Number(range.value));
+    });
+
+    tabs.forEach((tab) => {
+      tab.addEventListener("click", () => {
+        tabs.forEach((t) => t.setAttribute("aria-selected", String(t === tab)));
+        pairs.forEach((p) => (p.hidden = p.dataset.pair !== tab.dataset.target));
+        set(50);
+      });
+    });
+
+    // Precargar los otros trabajos cuando la página ya cargó, para que el cambio de pestaña sea inmediato
+    window.addEventListener("load", () => {
+      root.querySelectorAll<HTMLImageElement>(".cmp-pair[hidden] img").forEach((img) => (img.loading = "eager"));
+    });
+
+    // Un solo barrido al cargar para mostrar que la línea se mueve
+    if (reduce) return;
+    const keys = [50, 78, 22, 50];
+    const dur = 2200;
+    let start: number | null = null;
+    const ease = (t: number) => (t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2);
+    const tick = (now: number) => {
+      if (touched) return;
+      if (start === null) start = now;
+      const t = Math.min((now - start) / dur, 1);
+      const seg = Math.min(Math.floor(t * (keys.length - 1)), keys.length - 2);
+      const local = t * (keys.length - 1) - seg;
+      set(keys[seg] + (keys[seg + 1] - keys[seg]) * ease(local));
+      if (t < 1) requestAnimationFrame(tick);
+    };
+    setTimeout(() => requestAnimationFrame(tick), 700);
+  });
+</script>

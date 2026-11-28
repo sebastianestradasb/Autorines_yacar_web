@@ -2,23 +2,29 @@
 import { nav, whatsappUrl } from "../data/site";
 ---
 
-<header class="header">
+<header class="header" data-header>
   <div class="container header-inner">
-    <a href="/" class="logo" aria-label="Autorines Yacar, inicio">
+    <a href="#inicio" class="logo" aria-label="Autorines Yacar, ir al inicio">
       <img src="/logo-yacar-invertido.png" alt="Autorines Yacar S.A.S" width="91" height="64" />
     </a>
 
-    <nav class="nav" aria-label="Principal">
+    <nav class="nav" id="menu" aria-label="Principal">
       <ul>
         {nav.map((item) => (
           <li><a class="nav-link" href={item.href}>{item.label}</a></li>
         ))}
       </ul>
+      <a class="btn btn-primary nav-cta" href={whatsappUrl()} target="_blank" rel="noopener">Cotizar por WhatsApp</a>
     </nav>
 
     <a class="btn btn-primary header-cta" href={whatsappUrl()} target="_blank" rel="noopener">
       Cotizar por WhatsApp
     </a>
+
+    <button class="menu-btn" type="button" aria-controls="menu" aria-expanded="false">
+      <span class="visually-hidden">Abrir menú</span>
+      <span class="bars" aria-hidden="true"><span></span><span></span></span>
+    </button>
   </div>
 </header>
 
@@ -35,16 +41,11 @@ import { nav, whatsappUrl } from "../data/site";
     align-items: center;
     justify-content: space-between;
     gap: 24px;
-    min-height: 80px;
+    min-height: 72px;
   }
-  .logo img { height: 48px; width: auto; }
-  .nav ul {
-    display: none;
-    list-style: none;
-    margin: 0;
-    padding: 0;
-    gap: 28px;
-  }
+  .logo img { height: 44px; width: auto; }
+
+  .nav ul { list-style: none; margin: 0; padding: 0; }
   .nav-link {
     font-family: var(--font-display);
     font-stretch: 112%;
@@ -57,12 +58,89 @@ import { nav, whatsappUrl } from "../data/site";
     padding-block: 6px;
     border-bottom: 2px solid transparent;
   }
-  .nav-link:hover { border-bottom-color: var(--yc-red); }
-  .header-cta { padding: 12px 16px; font-size: 12px; }
+  .nav-link:hover, .nav-link[aria-current="true"] { border-bottom-color: var(--yc-red); }
 
-  @media (min-width: 960px) {
+  .header-cta { display: none; }
+
+  .menu-btn {
+    width: 44px;
+    height: 44px;
+    display: grid;
+    place-items: center;
+    background: transparent;
+    border: 1px solid var(--yc-line-dark);
+    color: var(--yc-white);
+    cursor: pointer;
+  }
+  .bars { display: grid; gap: 6px; width: 20px; }
+  .bars span { display: block; height: 2px; background: currentColor; transition: transform .2s ease; }
+  .menu-btn[aria-expanded="true"] .bars span:first-child { transform: translateY(4px) rotate(45deg); }
+  .menu-btn[aria-expanded="true"] .bars span:last-child { transform: translateY(-4px) rotate(-45deg); }
+
+  /* Móvil: panel desplegable */
+  .nav {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    background: var(--yc-black);
+    border-bottom: 1px solid var(--yc-line-dark);
+    padding: 8px var(--gutter) 24px;
+    display: none;
+  }
+  .nav.is-open { display: block; }
+  .nav ul { display: grid; }
+  .nav li { border-bottom: 1px solid var(--yc-line-dark); }
+  .nav li .nav-link { display: block; padding: 18px 0; border-bottom: 0; font-size: 15px; }
+  .nav li .nav-link[aria-current="true"] { box-shadow: inset 3px 0 0 var(--yc-red); padding-left: 12px; }
+  .nav-cta { width: 100%; margin-top: 20px; }
+
+  @media (min-width: 1024px) {
+    .header-inner { min-height: 88px; }
     .logo img { height: 64px; }
-    .nav ul { display: flex; }
-    .header-cta { padding: 15px 24px; font-size: 13px; }
+    .menu-btn, .nav-cta { display: none; }
+    .header-cta { display: inline-flex; }
+    .nav { position: static; display: block; padding: 0; border: 0; background: none; }
+    .nav ul { display: flex; gap: 28px; }
+    .nav li { border: 0; }
+    .nav li .nav-link { display: inline; padding: 6px 0; font-size: 13px; border-bottom: 2px solid transparent; }
+    .nav li .nav-link:hover, .nav li .nav-link[aria-current="true"] { border-bottom-color: var(--yc-red); box-shadow: none; padding-left: 0; }
   }
 </style>
+
+<script>
+  const header = document.querySelector<HTMLElement>("[data-header]")!;
+  const btn = header.querySelector<HTMLButtonElement>(".menu-btn")!;
+  const nav = header.querySelector<HTMLElement>(".nav")!;
+  const label = btn.querySelector(".visually-hidden")!;
+
+  const close = () => {
+    nav.classList.remove("is-open");
+    btn.setAttribute("aria-expanded", "false");
+    label.textContent = "Abrir menú";
+  };
+  btn.addEventListener("click", () => {
+    const open = !nav.classList.contains("is-open");
+    nav.classList.toggle("is-open", open);
+    btn.setAttribute("aria-expanded", String(open));
+    label.textContent = open ? "Cerrar menú" : "Abrir menú";
+  });
+  nav.querySelectorAll("a").forEach((a) => a.addEventListener("click", close));
+  document.addEventListener("keydown", (e) => e.key === "Escape" && close());
+
+  // Enlace activo según la sección visible
+  const links = [...nav.querySelectorAll<HTMLAnchorElement>(".nav-link")];
+  const sections = links
+    .map((l) => document.querySelector<HTMLElement>(l.getAttribute("href")!))
+    .filter((s): s is HTMLElement => !!s);
+  const io = new IntersectionObserver(
+    (entries) => {
+      entries.forEach((entry) => {
+        if (!entry.isIntersecting) return;
+        links.forEach((l) => l.setAttribute("aria-current", String(l.getAttribute("href") === `#${entry.target.id}`)));
+      });
+    },
+    { rootMargin: "-45% 0px -50% 0px" }
+  );
+  sections.forEach((s) => io.observe(s));
+</script>
