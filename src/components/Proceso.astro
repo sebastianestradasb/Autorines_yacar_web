@@ -47,7 +47,7 @@ const pad = (n: number) => String(n).padStart(2, "0");
 
   /* En móvil el aside se "disuelve" para que el contador quede fijo arriba mientras se recorren los pasos */
   .proceso-aside { display: contents; }
-  .proceso-head .h2 { color: var(--yc-white); max-width: 14ch; }
+  .proceso-head .h2 { color: var(--yc-red); max-width: 16ch; text-wrap: balance; }
   .proceso-eyebrow { color: var(--yc-silver); }
 
   .proceso-meta {
@@ -122,6 +122,7 @@ const pad = (n: number) => String(n).padStart(2, "0");
       top: calc(50vh - 120px);
       align-self: start;
     }
+    .proceso-head .h2 { font-size: clamp(30px, 2.6vw, 46px); line-height: 1.02; }
     .proceso-meta { position: static; background: none; border: 0; margin-top: 40px; padding: 0; max-width: 360px; }
     .proceso-count { font-size: 18px; }
     .proceso-list { padding-block: 30vh 34vh; }
