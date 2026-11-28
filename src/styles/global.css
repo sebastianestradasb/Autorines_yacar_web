@@ -137,3 +137,7 @@ a { color: inherit; }
 
 /* El texto del hero espera a la animación de entrada (solo si hay movimiento) */
 .motion .hero-copy { opacity: 0; }
+
+/* Al saltar desde el menú, la sección queda justo debajo del encabezado fijo */
+section[id] { scroll-margin-top: 72px; }
+@media (min-width: 1024px) { section[id] { scroll-margin-top: 88px; } }

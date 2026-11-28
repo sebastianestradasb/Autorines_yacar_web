@@ -1,5 +1,18 @@
 ---
 import { nav, whatsappUrl } from "../data/site";
+
+// Rueda de fondo del menú móvil: 10 radios torcidos y anillo de labrado
+const C = 200;
+const p = (deg: number, r: number) => {
+  const a = ((deg - 90) * Math.PI) / 180;
+  return `${(C + r * Math.cos(a)).toFixed(1)} ${(C + r * Math.sin(a)).toFixed(1)}`;
+};
+const spokes = Array.from({ length: 10 }, (_, i) => i * 36).map(
+  (a) => `M${p(a - 4, 50)} Q${p(a + 3, 110)} ${p(a + 14, 160)} L${p(a + 24, 160)} Q${p(a + 13, 106)} ${p(a + 4, 50)}Z`
+);
+const tread = Array.from({ length: 48 }, (_, i) => i * 7.5).map(
+  (a) => `M${p(a - 1.6, 196)} L${p(a + 1.6, 196)} L${p(a + 1.2, 184)} L${p(a - 1.2, 184)}Z`
+);
 ---
 
 <header class="header" data-header>
@@ -9,9 +22,27 @@ import { nav, whatsappUrl } from "../data/site";
     </a>
 
     <nav class="nav" id="menu" aria-label="Principal">
+      <div class="nav-bg" aria-hidden="true">
+        <span class="nav-glow"></span>
+        <span class="nav-glow nav-glow-2"></span>
+        <svg class="nav-wheel" viewBox="0 0 400 400" fill="none">
+          <circle cx="200" cy="200" r="196" />
+          <circle cx="200" cy="200" r="172" />
+          {tread.map((d) => <path d={d} class="nw-tread" />)}
+          <circle cx="200" cy="200" r="162" class="nw-lip" />
+          {spokes.map((d) => <path d={d} class="nw-spoke" />)}
+          <circle cx="200" cy="200" r="50" />
+          <circle cx="200" cy="200" r="16" class="nw-cap" />
+        </svg>
+      </div>
       <ul>
-        {nav.map((item) => (
-          <li><a class="nav-link" href={item.href}>{item.label}</a></li>
+        {nav.map((item, i) => (
+          <li style={`--i: ${i}`}>
+            <a class="nav-link" href={item.href}>
+              <span class="nav-num" aria-hidden="true">{String(i + 1).padStart(2, "0")}</span>
+              {item.label}
+            </a>
+          </li>
         ))}
       </ul>
       <a class="btn btn-primary nav-cta" href={whatsappUrl()} target="_blank" rel="noopener">Cotizar por WhatsApp</a>
@@ -94,33 +125,134 @@ import { nav, whatsappUrl } from "../data/site";
   .menu-btn[aria-expanded="true"] .bars span:first-child { transform: translateY(4px) rotate(45deg); }
   .menu-btn[aria-expanded="true"] .bars span:last-child { transform: translateY(-4px) rotate(-45deg); }
 
-  /* Móvil: panel desplegable */
+  /* Móvil: menú a pantalla completa con fondo rojo en movimiento */
   .nav {
-    position: absolute;
-    top: 100%;
+    position: fixed;
+    top: 72px;
     left: 0;
     right: 0;
-    background: var(--yc-line-dark);
-    border-bottom: 1px solid var(--yc-black);
-    padding: 8px var(--gutter) 24px;
-    display: none;
+    height: calc(100dvh - 72px);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 24px var(--gutter) calc(24px + env(safe-area-inset-bottom));
+    background: var(--yc-black);
+    isolation: isolate;
+    overflow: hidden;
+    visibility: hidden;
+    clip-path: inset(0 0 100% 0);
+    transition: clip-path .55s cubic-bezier(.77, 0, .18, 1), visibility 0s linear .55s;
   }
-  .nav.is-open { display: block; }
+  .nav.is-open {
+    visibility: visible;
+    clip-path: inset(0 0 0 0);
+    transition: clip-path .55s cubic-bezier(.77, 0, .18, 1), visibility 0s;
+  }
+
+  .nav-bg { position: absolute; inset: 0; z-index: -1; pointer-events: none; overflow: hidden; }
+  .nav-glow {
+    position: absolute;
+    width: 120vw;
+    aspect-ratio: 1;
+    left: -30vw;
+    bottom: -60vw;
+    background: radial-gradient(circle, rgba(225, 15, 26, .55) 0%, rgba(225, 15, 26, .18) 35%, transparent 65%);
+    animation: glow-drift 9s ease-in-out infinite alternate;
+  }
+  .nav-glow-2 {
+    width: 90vw;
+    left: auto;
+    right: -40vw;
+    bottom: auto;
+    top: -30vw;
+    opacity: .6;
+    animation-duration: 12s;
+    animation-direction: alternate-reverse;
+  }
+  .nav-wheel {
+    position: absolute;
+    width: 150vw;
+    max-width: 720px;
+    right: -55vw;
+    bottom: -40vw;
+    opacity: .45;
+    animation: wheel-spin 28s linear infinite;
+  }
+  .nav-wheel circle, .nav-wheel path { stroke: var(--yc-red); stroke-width: 1.2; vector-effect: non-scaling-stroke; }
+  .nav-wheel .nw-tread { fill: rgba(225, 15, 26, .35); stroke-width: .6; }
+  .nav-wheel .nw-spoke { fill: rgba(225, 15, 26, .12); }
+  .nav-wheel .nw-lip { stroke-width: 2.2; }
+  .nav-wheel .nw-cap { fill: var(--yc-red); }
+
+  @keyframes glow-drift {
+    0% { transform: translate(0, 0) scale(1); }
+    50% { transform: translate(14vw, -10vw) scale(1.15); }
+    100% { transform: translate(-6vw, -22vw) scale(.95); }
+  }
+  @keyframes wheel-spin { to { transform: rotate(360deg); } }
+
   .nav ul { display: grid; }
-  .nav li { border-bottom: 1px solid var(--yc-slate); }
-  .nav li .nav-link { display: block; padding: 18px 0; border-bottom: 0; font-size: 15px; }
-  .nav li .nav-link[aria-current="true"] { box-shadow: inset 3px 0 0 var(--yc-red); padding-left: 12px; }
-  .nav-cta { width: 100%; margin-top: 20px; }
+  .nav li {
+    border-bottom: 1px solid rgba(139, 144, 153, .25);
+    opacity: 0;
+    transform: translateY(28px);
+    transition: opacity .4s ease, transform .5s cubic-bezier(.2, .8, .2, 1);
+  }
+  .nav.is-open li {
+    opacity: 1;
+    transform: none;
+    transition-delay: calc(.18s + var(--i) * .06s);
+  }
+  .nav li .nav-link {
+    display: flex;
+    align-items: baseline;
+    gap: 14px;
+    padding: 16px 0;
+    border-bottom: 0;
+    font-family: var(--font-display);
+    font-stretch: 125%;
+    font-style: italic;
+    font-weight: 800;
+    font-size: clamp(30px, 9vw, 44px);
+    letter-spacing: 0;
+    line-height: 1;
+  }
+  .nav-num {
+    font-family: var(--font-label);
+    font-style: normal;
+    font-weight: 600;
+    font-size: 13px;
+    letter-spacing: .1em;
+    color: var(--yc-red);
+    min-width: 2ch;
+  }
+  .nav li .nav-link[aria-current="true"] { color: var(--yc-red); }
+  .nav-cta {
+    width: 100%;
+    margin-top: 24px;
+    opacity: 0;
+    transform: translateY(20px);
+    transition: opacity .4s ease, transform .5s ease;
+  }
+  .nav.is-open .nav-cta { opacity: 1; transform: none; transition-delay: .5s; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .nav, .nav.is-open, .nav li, .nav-cta { transition: none; }
+    .nav-glow, .nav-wheel { animation: none; }
+  }
 
   @media (min-width: 1024px) {
     .header-inner { min-height: 88px; }
     .logo img { height: 64px; }
     .menu-btn, .nav-cta { display: none; }
     .header-cta { display: inline-flex; }
-    .nav { position: static; display: block; padding: 0; border: 0; background: none; }
+    .nav { position: static; display: block; height: auto; padding: 0; border: 0; background: none; overflow: visible; visibility: visible; clip-path: none; transition: none; }
+    .nav-bg, .nav-num { display: none; }
+    .nav li { opacity: 1; transform: none; transition: none; }
     .nav ul { display: flex; gap: 28px; }
     .nav li { border: 0; }
-    .nav li .nav-link { display: inline; padding: 6px 0; font-size: 13px; border-bottom: 2px solid transparent; }
+    .nav li .nav-link { display: inline; padding: 6px 0; font-stretch: 112%; font-style: normal; font-weight: 600; font-size: 13px; letter-spacing: .08em; line-height: 1.6; border-bottom: 2px solid transparent; }
+    .nav li .nav-link[aria-current="true"] { color: var(--yc-white); }
     .nav li .nav-link:hover, .nav li .nav-link[aria-current="true"] { border-bottom-color: var(--yc-red); box-shadow: none; padding-left: 0; }
   }
 </style>
@@ -131,18 +263,31 @@ import { nav, whatsappUrl } from "../data/site";
   const nav = header.querySelector<HTMLElement>(".nav")!;
   const label = btn.querySelector(".visually-hidden")!;
 
-  const close = () => {
-    nav.classList.remove("is-open");
-    btn.setAttribute("aria-expanded", "false");
-    label.textContent = "Abrir menú";
-  };
-  btn.addEventListener("click", () => {
-    const open = !nav.classList.contains("is-open");
+  const setOpen = (open: boolean) => {
     nav.classList.toggle("is-open", open);
     btn.setAttribute("aria-expanded", String(open));
     label.textContent = open ? "Cerrar menú" : "Abrir menú";
-  });
-  nav.querySelectorAll("a").forEach((a) => a.addEventListener("click", close));
+    document.documentElement.style.overflow = open ? "hidden" : "";
+  };
+  const close = () => setOpen(false);
+  btn.addEventListener("click", () => setOpen(!nav.classList.contains("is-open")));
+  window.matchMedia("(min-width: 1024px)").addEventListener("change", (e) => e.matches && close());
+  // Al tocar un enlace: primero se cierra el menú (y se libera el scroll), luego se va a la sección
+  nav.querySelectorAll<HTMLAnchorElement>("a").forEach((a) =>
+    a.addEventListener("click", (e) => {
+      const wasOpen = nav.classList.contains("is-open");
+      close();
+      const href = a.getAttribute("href") || "";
+      if (!wasOpen || !href.startsWith("#")) return;
+      const target = document.querySelector(href);
+      if (!target) return;
+      e.preventDefault();
+      requestAnimationFrame(() => {
+        target.scrollIntoView({ behavior: "smooth" });
+        history.replaceState(null, "", href);
+      });
+    })
+  );
   document.addEventListener("keydown", (e) => e.key === "Escape" && close());
 
   // Enlace activo según la sección visible
