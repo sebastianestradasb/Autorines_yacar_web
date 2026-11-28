@@ -44,38 +44,6 @@ const caliper = `M${p(28, 96)} A96 96 0 0 1 ${p(74, 96)} L${p(76, 132)} A132 132
 ---
 
 <section class="proceso" id="proceso" aria-labelledby="proceso-title">
-  <div class="proceso-bg" aria-hidden="true">
-    <div class="rim-sticky">
-      <div class="rim-wrap" data-rim-wrap>
-        <svg class="rim" viewBox="0 0 400 400" fill="none">
-          <!-- Disco de freno perforado: gira junto con la rueda -->
-          <g class="w-disc" data-disc>
-            <circle cx={C} cy={C} r="124" />
-            <circle cx={C} cy={C} r="92" class="w-thin" />
-            {holes.map(([x, y]) => <circle cx={x.toFixed(1)} cy={y.toFixed(1)} r="2.4" class="w-hole" />)}
-          </g>
-
-          <!-- Rueda: llanta, rin, radios y cubo -->
-          <g class="w-wheel" data-rim>
-            <circle cx={C} cy={C} r="196" />
-            <circle cx={C} cy={C} r="172" />
-            {tread.map((d) => <path d={d} class="w-tread" />)}
-            <circle cx={C} cy={C} r="164" class="w-lip" />
-            <circle cx={C} cy={C} r="156" class="w-cut" />
-            {spokes.map((d) => <path d={d} class="w-spoke" />)}
-            <circle cx={C} cy={C} r="54" class="w-hub" />
-            {nuts.map(([x, y]) => <polygon points={hex(x, y, 6)} class="w-nut" />)}
-            <polygon points={hex(C, C, 16)} class="w-cap" />
-            <circle cx={C} cy={C} r="6" class="w-cap-dot" />
-          </g>
-
-          <!-- Caliper: fijo, por encima de todo -->
-          <path d={caliper} class="w-caliper" />
-        </svg>
-      </div>
-    </div>
-  </div>
-
   <div class="container proceso-grid">
     <aside class="proceso-aside">
       <div class="proceso-head">
@@ -86,6 +54,33 @@ const caliper = `M${p(28, 96)} A96 96 0 0 1 ${p(74, 96)} L${p(76, 132)} A132 132
         <span class="proceso-count data"><span data-current>01</span><span class="proceso-total"> / {pad(steps.length)}</span></span>
         <span class="proceso-bar"><span data-bar></span></span>
       </div>
+        <div class="rim-wrap" data-rim-wrap aria-hidden="true">
+          <svg class="rim" viewBox="0 0 400 400" fill="none">
+            <!-- Disco de freno perforado: gira junto con la rueda -->
+            <g class="w-disc" data-disc>
+              <circle cx={C} cy={C} r="124" />
+              <circle cx={C} cy={C} r="92" class="w-thin" />
+              {holes.map(([x, y]) => <circle cx={x.toFixed(1)} cy={y.toFixed(1)} r="2.4" class="w-hole" />)}
+            </g>
+
+            <!-- Rueda: llanta, rin, radios y cubo -->
+            <g class="w-wheel" data-rim>
+              <circle cx={C} cy={C} r="196" />
+              <circle cx={C} cy={C} r="172" />
+              {tread.map((d) => <path d={d} class="w-tread" />)}
+              <circle cx={C} cy={C} r="164" class="w-lip" />
+              <circle cx={C} cy={C} r="156" class="w-cut" />
+              {spokes.map((d) => <path d={d} class="w-spoke" />)}
+              <circle cx={C} cy={C} r="54" class="w-hub" />
+              {nuts.map(([x, y]) => <polygon points={hex(x, y, 6)} class="w-nut" />)}
+              <polygon points={hex(C, C, 16)} class="w-cap" />
+              <circle cx={C} cy={C} r="6" class="w-cap-dot" />
+            </g>
+
+            <!-- Caliper: fijo, por encima de todo -->
+            <path d={caliper} class="w-caliper" />
+          </svg>
+        </div>
     </aside>
 
     <ol class="proceso-list">
@@ -110,29 +105,15 @@ const caliper = `M${p(28, 96)} A96 96 0 0 1 ${p(74, 96)} L${p(76, 132)} A132 132
   .proceso {
     position: relative;
     isolation: isolate;
+    overflow: clip;
     background: var(--yc-black);
     color: var(--yc-white);
     padding-block: 96px 120px;
   }
 
-  /* Fondo: rin rojo que gira con el scroll y se inclina hacia el cursor */
-  .proceso-bg { position: absolute; inset: 0; z-index: -1; overflow: clip; pointer-events: none; }
-  /* La rueda vive en la esquina inferior izquierda, con su centro fuera de la pantalla,
-     para que solo asome un cuarto: así no toca los pasos de la derecha */
-  .rim-sticky {
-    position: sticky;
-    top: 0;
-    height: 100vh;
-  }
-  .rim-wrap {
-    position: absolute;
-    left: 0;
-    bottom: 0;
-    width: min(150vw, 760px);
-    aspect-ratio: 1;
-    translate: -50% 50%;
-    opacity: .28;
-  }
+  /* Rueda roja: va debajo del título y el contador (nunca encima del texto),
+     asomando por el borde izquierdo; gira con el scroll y se inclina hacia el cursor */
+  .rim-wrap { display: none; }
   .rim { width: 100%; height: 100%; overflow: visible; }
 
   .rim circle, .rim path, .rim polygon { stroke: var(--yc-red); stroke-width: 1.4; vector-effect: non-scaling-stroke; }
@@ -226,12 +207,20 @@ const caliper = `M${p(28, 96)} A96 96 0 0 1 ${p(74, 96)} L${p(76, 132)} A132 132
     .proceso-aside {
       display: block;
       position: sticky;
-      top: calc(50vh - 120px);
+      top: 128px;
       align-self: start;
     }
     .proceso-head .h2 { font-size: clamp(24px, 2.05vw, 42px); line-height: 1.04; }
     .proceso-head .h2 span { white-space: nowrap; }
-    .rim-wrap { width: min(86vh, 880px); opacity: .6; }
+    .rim-wrap {
+      display: block;
+      width: min(72vh, 680px);
+      aspect-ratio: 1;
+      margin-top: 56px;
+      translate: calc(-50% - var(--gutter) / 2) 0;
+      opacity: .65;
+      pointer-events: none;
+    }
     .proceso-meta { position: static; background: none; border: 0; margin-top: 40px; padding: 0; max-width: 360px; }
     .proceso-count { font-size: 18px; }
     .proceso-list { padding-block: 30vh 34vh; }
