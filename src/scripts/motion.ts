@@ -53,52 +53,88 @@ if (!reduce) {
       .from(hero.querySelector(".lead"), { opacity: 0, y: 20, duration: 0.8 }, 0.75)
       .from($$(".hero-actions .btn", hero), { opacity: 0, y: 20, duration: 0.7, stagger: 0.1 }, 0.9);
 
-    /* Video del torno: arranca en loop lento y se acelera con la velocidad del scroll
-       (el rin gira más rápido y saltan más chispas). Móvil y escritorio tienen su propio video. */
-    const video = hero.querySelector<HTMLVideoElement>(".hero-video");
-    if (video) {
+    /* Torno en movimiento: cada cuadro del video se dibuja según el scroll.
+       Bajar hace girar el rin y salir chispas; subir lo devuelve. Sin scroll, queda quieto. */
+    const canvas = hero.querySelector<HTMLCanvasElement>(".hero-frames");
+    const saveData = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData;
+    if (canvas && !saveData) {
       const mobile = window.matchMedia("(max-width: 767px)").matches;
-      const saveData = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData;
-      if (!saveData) {
-        video.src = (mobile ? video.dataset.srcMobile : video.dataset.srcDesktop) || "";
-        video.preload = "auto";
-        const base = 0.6;
-        video.playbackRate = base;
-        video.addEventListener("playing", () => video.classList.add("is-ready"), { once: true });
-        video.play().catch(() => {});
+      const pattern = (mobile ? canvas.dataset.framesMobile : canvas.dataset.framesDesktop) || "";
+      const count = Number(canvas.dataset.count || 0);
+      const frames: HTMLImageElement[] = [];
+      const ctx = canvas.getContext("2d")!;
+      const pxPerFrame = mobile ? 6 : 9; // píxeles de scroll por cuadro
+      let target = 0;
+      let shown = -1;
+      let current = 0;
 
-        // Pausa fuera de pantalla para no gastar batería
-        new IntersectionObserver(([e]) => (e.isIntersecting ? video.play().catch(() => {}) : video.pause())).observe(hero);
+      const sizeCanvas = () => {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = Math.round(canvas.clientWidth * dpr);
+        canvas.height = Math.round(canvas.clientHeight * dpr);
+        shown = -1;
+      };
+      // Dibuja el cuadro cubriendo el hero (como object-fit: cover), anclado a la derecha o arriba
+      const draw = (i: number) => {
+        const img = frames[i];
+        if (!img || !img.complete || !img.naturalWidth) return false;
+        const cw = canvas.width, ch = canvas.height;
+        const scale = Math.max(cw / img.naturalWidth, ch / img.naturalHeight);
+        const w = img.naturalWidth * scale, h = img.naturalHeight * scale;
+        const x = mobile ? (cw - w) / 2 : cw - w;
+        const y = mobile ? 0 : (ch - h) / 2;
+        ctx.drawImage(img, x, y, w, h);
+        return true;
+      };
+      const frameAt = (v: number) => ((Math.round(v) % count) + count) % count;
 
-        // Velocidad del video según la velocidad del scroll; vuelve sola al ritmo lento
-        let rate = base;
-        let lastY = window.scrollY;
-        let lastT = performance.now();
-        window.addEventListener(
-          "scroll",
-          () => {
-            const now = performance.now();
-            const v = Math.abs(window.scrollY - lastY) / Math.max(now - lastT, 1); // px por ms
-            lastY = window.scrollY;
-            lastT = now;
-            if (window.scrollY > hero.offsetHeight) return;
-            rate = Math.max(rate, Math.min(base + v * 1.6, 3));
-            video.playbackRate = rate;
-          },
-          { passive: true }
-        );
-        setInterval(() => {
-          if (rate <= base) return;
-          rate = Math.max(base, rate - (rate - base) * 0.1 - 0.01);
-          video.playbackRate = rate;
-        }, 80);
+      const tick = () => {
+        current += (target - current) * 0.18;
+        const i = frameAt(current);
+        if (i !== shown && draw(i)) shown = i;
+        requestAnimationFrame(tick);
+      };
 
-        gsap.to(video, {
-          yPercent: 14,
-          ease: "none",
-          scrollTrigger: { trigger: hero, start: "top top", end: "bottom top", scrub: true },
+      const load = (i: number) =>
+        new Promise<void>((res) => {
+          const img = new Image();
+          img.decoding = "async";
+          img.onload = img.onerror = () => res();
+          img.src = pattern.replace("{n}", String(i + 1).padStart(3, "0"));
+          frames[i] = img;
         });
-      }
+
+      sizeCanvas();
+      window.addEventListener("resize", sizeCanvas);
+      // Primero el cuadro inicial; el resto en segundo plano cuando la página ya cargó
+      load(0).then(() => {
+        if (draw(0)) {
+          shown = 0;
+          canvas.classList.add("is-ready");
+        }
+        requestAnimationFrame(tick);
+        const rest = () => {
+          for (let i = 1; i < count; i++) load(i);
+        };
+        document.readyState === "complete" ? rest() : window.addEventListener("load", rest, { once: true });
+      });
+
+      let lastY = window.scrollY;
+      window.addEventListener(
+        "scroll",
+        () => {
+          const y = window.scrollY;
+          if (y <= hero.offsetHeight + 200) target += (y - lastY) / pxPerFrame;
+          lastY = y;
+        },
+        { passive: true }
+      );
+
+      gsap.to(canvas, {
+        yPercent: 14,
+        ease: "none",
+        scrollTrigger: { trigger: hero, start: "top top", end: "bottom top", scrub: true },
+      });
     }
 
     // Al bajar, la foto se queda atrás y el texto se desvanece
