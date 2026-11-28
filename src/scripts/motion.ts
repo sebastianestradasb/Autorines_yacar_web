@@ -91,7 +91,7 @@ if (!reduce) {
       scrollTrigger: { trigger: el, start: "top 90%", once: true },
     });
   });
-  $$("main .lead:not(.hero .lead), .contacto-lead, .historia-copy > p").forEach((el) => {
+  $$("main .lead:not(.hero .lead), .contacto-lead, .historia-copy > p:not(.eyebrow):not(.values)").forEach((el) => {
     gsap.from(el, {
       opacity: 0,
       y: 24,
