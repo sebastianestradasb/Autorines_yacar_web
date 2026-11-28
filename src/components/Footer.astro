@@ -1,0 +1,38 @@
+---
+import { site } from "../data/site";
+const year = new Date().getFullYear();
+---
+
+<footer class="footer">
+  <div class="container footer-inner">
+    <div>
+      <img src="/logo-yacar-invertido.png" alt="Autorines Yacar S.A.S" width="91" height="64" loading="lazy" />
+      <p>Reparación, restauración y personalización de rines en Bogotá desde 2003.</p>
+    </div>
+    <ul class="social">
+      <li><a href={site.social.instagram} target="_blank" rel="noopener">Instagram</a></li>
+      <li><a href={site.social.tiktok} target="_blank" rel="noopener">TikTok</a></li>
+      <li><a href={site.social.facebook} target="_blank" rel="noopener">Facebook</a></li>
+    </ul>
+  </div>
+  <div class="container footer-legal">
+    <p class="data">© {year} Autorines Yacar. Todos los derechos reservados. · Sitio por LOGYC Studio</p>
+  </div>
+</footer>
+
+<style>
+  .footer { background: var(--yc-black); color: var(--yc-silver); padding-block: 48px 24px; }
+  .footer-inner {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 32px;
+  }
+  .footer-inner img { height: 64px; width: auto; margin-bottom: 16px; }
+  .footer-inner p { margin: 0; max-width: 40ch; }
+  .social { list-style: none; margin: 0; padding: 0; display: flex; gap: 24px; }
+  .social a { color: var(--yc-white); text-decoration: none; font-family: var(--font-display); font-stretch: 112%; font-weight: 600; font-size: 13px; letter-spacing: .08em; text-transform: uppercase; }
+  .social a:hover { text-decoration: underline; text-decoration-color: var(--yc-red); text-decoration-thickness: 2px; }
+  .footer-legal { border-top: 1px solid var(--yc-line-dark); margin-top: 40px; padding-top: 20px; }
+  .footer-legal p { margin: 0; font-size: 12px; color: var(--yc-steel); }
+</style>

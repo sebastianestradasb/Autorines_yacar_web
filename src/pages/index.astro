@@ -1,0 +1,77 @@
+---
+import Base from "../layouts/Base.astro";
+import Header from "../components/Header.astro";
+import Footer from "../components/Footer.astro";
+import { whatsappUrl } from "../data/site";
+
+const trust = [
+  { label: "Experiencia", value: "+20 años", text: "Restaurando rines desde 2003" },
+  { label: "Préstamo", value: "+200 rines", text: "Siga usando su vehículo mientras trabajamos" },
+  { label: "Domicilio", value: "Bogotá", text: "Recogemos y entregamos en Bogotá y alrededores" },
+  { label: "Garantía", value: "1 año", text: "En restauración, pintura y reconstrucción" },
+];
+---
+
+<Base>
+  <Header />
+
+  <main>
+    <section class="hero">
+      <div class="container hero-inner">
+        <p class="eyebrow">Taller especializado en Bogotá · Desde 2003</p>
+        <h1 class="h1">Expertos en restauración de rines</h1>
+        <p class="lead">
+          Reparamos, restauramos y personalizamos sus rines con maquinaria especializada y más de 20 años de
+          experiencia. Sus rines vuelven a verse y funcionar como deben, sin tener que comprar un juego nuevo.
+        </p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href={whatsappUrl()} target="_blank" rel="noopener">Cotizar por WhatsApp</a>
+          <a class="btn btn-secondary" href="#trabajos">Ver trabajos</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="trust" aria-label="Por qué confiar en nosotros">
+      <div class="container trust-grid">
+        {trust.map((item) => (
+          <div class="trust-cell">
+            <p class="trust-label data">{item.label}</p>
+            <p class="trust-value data">{item.value}</p>
+            <p class="trust-text">{item.text}</p>
+          </div>
+        ))}
+      </div>
+    </section>
+
+    <!-- Secciones en construcción: servicios, proceso, nosotros, trabajos, preguntas, contacto -->
+    <span id="servicios"></span><span id="nosotros"></span><span id="trabajos"></span><span id="preguntas"></span><span id="contacto"></span>
+  </main>
+
+  <Footer />
+</Base>
+
+<style>
+  .hero { padding-block: 64px 72px; }
+  .hero-inner { max-width: 880px; margin-inline: 0; }
+  .hero .h1 { margin-bottom: 24px; }
+  .hero .lead { max-width: 60ch; }
+  .hero-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 32px; }
+
+  .trust { background: var(--yc-black); color: var(--yc-white); }
+  .trust-grid { display: grid; grid-template-columns: 1fr; }
+  .trust-cell { padding: 28px var(--gutter); border-bottom: 1px solid var(--yc-line-dark); margin-inline: calc(var(--gutter) * -1); }
+  .trust-cell:last-child { background: var(--yc-red); border-bottom: 0; }
+  .trust-cell p { margin: 0; }
+  .trust-label { font-size: 12px; letter-spacing: .1em; text-transform: uppercase; color: var(--yc-steel); }
+  .trust-cell:last-child .trust-label { color: var(--yc-white); }
+  .trust-value { font-size: 22px; margin-block: 6px; }
+  .trust-text { font-size: 15px; color: var(--yc-silver); }
+  .trust-cell:last-child .trust-text { color: var(--yc-white); }
+
+  @media (min-width: 768px) {
+    .hero { padding-block: 96px 104px; }
+    .trust-grid { grid-template-columns: repeat(4, 1fr); padding-inline: 0; }
+    .trust-cell { margin-inline: 0; border-bottom: 0; border-right: 1px solid var(--yc-line-dark); }
+    .trust-cell:last-child { border-right: 0; }
+  }
+</style>
