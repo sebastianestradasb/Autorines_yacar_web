@@ -13,8 +13,7 @@ import { comparePairs } from "../data/content";
           formats={["avif", "webp"]}
           widths={[480, 800, 1200]}
           sizes="(min-width: 960px) 46vw, 100vw"
-          loading={i === 0 ? "eager" : "lazy"}
-          fetchpriority={i === 0 ? "high" : "auto"}
+          loading="lazy"
           class="cmp-img"
         />
         <div class="cmp-before">
@@ -24,7 +23,7 @@ import { comparePairs } from "../data/content";
             formats={["avif", "webp"]}
             widths={[480, 800, 1200]}
             sizes="(min-width: 960px) 46vw, 100vw"
-            loading={i === 0 ? "eager" : "lazy"}
+            loading="lazy"
             class="cmp-img"
           />
         </div>
@@ -186,7 +185,7 @@ import { comparePairs } from "../data/content";
 
     // Precargar los otros trabajos cuando la página ya cargó, para que el cambio de pestaña sea inmediato
     window.addEventListener("load", () => {
-      root.querySelectorAll<HTMLImageElement>(".cmp-pair[hidden] img").forEach((img) => (img.loading = "eager"));
+      root.querySelectorAll<HTMLImageElement>(".cmp-pair img").forEach((img) => (img.loading = "eager"));
     });
 
     // Un solo barrido al cargar para mostrar que la línea se mueve
@@ -204,6 +203,15 @@ import { comparePairs } from "../data/content";
       set(keys[seg] + (keys[seg + 1] - keys[seg]) * ease(local));
       if (t < 1) requestAnimationFrame(tick);
     };
-    setTimeout(() => requestAnimationFrame(tick), 700);
+    // El barrido arranca la primera vez que el comparador entra en pantalla
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry.isIntersecting) return;
+        io.disconnect();
+        setTimeout(() => requestAnimationFrame(tick), 400);
+      },
+      { threshold: 0.5 }
+    );
+    io.observe(root);
   });
 </script>

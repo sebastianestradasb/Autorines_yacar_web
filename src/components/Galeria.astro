@@ -3,6 +3,7 @@ import { Image } from "astro:assets";
 import { gallery, galleryFilters } from "../data/content";
 import { whatsappUrl } from "../data/site";
 import { getImage } from "astro:assets";
+import Comparador from "./Comparador.astro";
 
 const items = await Promise.all(
   gallery.map(async (item) => ({
@@ -14,10 +15,15 @@ const items = await Promise.all(
 
 <section class="trabajos" id="trabajos" aria-labelledby="trabajos-title">
   <div class="container">
-    <div class="trabajos-head">
-      <p class="eyebrow">Trabajos reales</p>
-      <h2 class="h2" id="trabajos-title">El antes y el después habla por nosotros</h2>
-      <p class="lead">Golpes, fisuras, pintura gastada y diseños a la medida. Estos son trabajos reales de nuestro taller.</p>
+    <div class="trabajos-top">
+      <div class="trabajos-head">
+        <p class="eyebrow">Trabajos reales</p>
+        <h2 class="h2" id="trabajos-title">El antes y el después habla por nosotros</h2>
+        <p class="lead">Golpes, fisuras, pintura gastada y diseños a la medida. Estos son trabajos reales de nuestro taller.</p>
+      </div>
+      <div class="trabajos-cmp">
+        <Comparador />
+      </div>
     </div>
 
     <div class="filters" role="group" aria-label="Filtrar trabajos">
@@ -68,7 +74,13 @@ const items = await Promise.all(
 
 <style>
   .trabajos { padding-block: 96px; }
-  .trabajos-head { max-width: 720px; margin-bottom: 36px; }
+  .trabajos-top { display: grid; gap: 40px; margin-bottom: 56px; }
+  .trabajos-head { max-width: 720px; }
+  .trabajos-cmp { width: 100%; max-width: 560px; }
+  @media (min-width: 960px) {
+    .trabajos-top { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(48px, 6vw, 120px); align-items: center; }
+    .trabajos-cmp { justify-self: end; max-width: max(420px, calc((100vh - 200px) * .8)); }
+  }
   .trabajos-head .h2 { margin-bottom: 20px; }
 
   .filters { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; padding-bottom: 4px; margin-bottom: 24px; }
