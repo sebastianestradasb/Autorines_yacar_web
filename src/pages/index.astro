@@ -39,7 +39,6 @@ const mapEmbed = `https://www.google.com/maps?q=${encodeURIComponent("Calle 63 #
       />
       <div class="container hero-grid">
         <div class="hero-copy">
-          <p class="eyebrow eyebrow-dark">Taller especializado en Bogotá · Desde 2003</p>
           <h1 class="h1" id="hero-title">Expertos en restauración de rines</h1>
           <p class="lead">
             Reparamos, restauramos y personalizamos sus rines con maquinaria especializada y más de 20 años de
@@ -72,7 +71,6 @@ const mapEmbed = `https://www.google.com/maps?q=${encodeURIComponent("Calle 63 #
     <section class="servicios" id="servicios" aria-labelledby="servicios-title">
       <div class="container">
         <div class="section-head">
-          <p class="eyebrow">Servicios</p>
           <h2 class="h2" id="servicios-title">Todo lo que su rin necesita, en un solo taller</h2>
           <p class="lead">Del golpe más leve a la fisura más complicada. Diagnosticamos cada rin y le decimos con claridad qué se puede hacer.</p>
         </div>
@@ -115,7 +113,6 @@ const mapEmbed = `https://www.google.com/maps?q=${encodeURIComponent("Calle 63 #
     <section class="porque" aria-labelledby="porque-title">
       <div class="container porque-grid">
         <div class="section-head porque-head">
-          <p class="eyebrow">Por qué elegirnos</p>
           <h2 class="h2" id="porque-title">Arreglamos sus rines sin dejarlo a pie</h2>
           <p class="lead">Sabemos que dejar el carro en un taller es un problema. Por eso hacemos el proceso fácil desde el primer mensaje.</p>
         </div>
@@ -154,7 +151,6 @@ const mapEmbed = `https://www.google.com/maps?q=${encodeURIComponent("Calle 63 #
           </div>
         </div>
         <div class="maq-copy">
-          <p class="eyebrow">Maquinaria</p>
           <h2 class="h2" id="maq-title">La tecnología detrás de cada acabado</h2>
           <ul class="machines">
             {machines.map((m) => (
@@ -186,7 +182,6 @@ const mapEmbed = `https://www.google.com/maps?q=${encodeURIComponent("Calle 63 #
     <section class="historia" id="nosotros" aria-labelledby="historia-title">
       <div class="container historia-grid">
         <div class="historia-copy">
-          <p class="eyebrow eyebrow-dark">Nuestra historia</p>
           <h2 class="h2" id="historia-title">Más de dos décadas aprendiendo el oficio</h2>
           <p>
             Autorines Yacar nació en 2003 por iniciativa de Fredy Chávez, quien a sus 24 años empezó con un pequeño
@@ -222,7 +217,6 @@ const mapEmbed = `https://www.google.com/maps?q=${encodeURIComponent("Calle 63 #
     <section class="clientes" aria-labelledby="clientes-title">
       <div class="container clientes-grid">
         <div class="section-head">
-          <p class="eyebrow">Para quién trabajamos</p>
           <h2 class="h2" id="clientes-title">Atendemos a particulares y empresas</h2>
           <a class="btn btn-secondary" href={whatsappUrl("Hola, escribo de parte de una empresa y quiero hablar sobre sus servicios de rines.")} target="_blank" rel="noopener">Hablemos de su empresa</a>
         </div>
@@ -241,7 +235,6 @@ const mapEmbed = `https://www.google.com/maps?q=${encodeURIComponent("Calle 63 #
     <section class="faq" id="preguntas" aria-labelledby="faq-title">
       <div class="container faq-grid">
         <div class="faq-head">
-          <p class="eyebrow">Preguntas frecuentes</p>
           <h2 class="h2" id="faq-title">Lo que más nos preguntan</h2>
           <p class="lead">¿Tiene otra duda? Escríbanos y le respondemos por WhatsApp.</p>
         </div>
@@ -465,8 +458,6 @@ const mapEmbed = `https://www.google.com/maps?q=${encodeURIComponent("Calle 63 #
   /* HISTORIA */
   .historia { background: var(--yc-black); color: var(--yc-silver); padding-block: 104px; }
   .historia .h2 { color: var(--yc-white); margin-bottom: 28px; }
-  .eyebrow-dark { color: var(--yc-silver); }
-  .eyebrow-dark::before, .eyebrow-dark::after { color: var(--yc-red); }
   .historia-grid { display: grid; gap: 56px; }
   .historia-copy p { max-width: 60ch; margin: 0 0 16px; }
   .values { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 28px !important; }
