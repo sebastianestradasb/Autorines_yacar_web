@@ -30,8 +30,8 @@ import { nav, whatsappUrl } from "../data/site";
 
 <style>
   .header {
-    background: var(--yc-black);
-    border-bottom: 1px solid var(--yc-line-dark);
+    background: var(--yc-line-dark);
+    border-bottom: 1px solid var(--yc-black);
     position: sticky;
     top: 0;
     z-index: 50;
@@ -60,10 +60,10 @@ import { nav, whatsappUrl } from "../data/site";
   }
   .nav-link:hover, .nav-link[aria-current="true"] { border-bottom-color: var(--yc-red); }
 
-  .header-cta { display: none; white-space: nowrap; }
+  .header-cta { display: none; white-space: nowrap; padding: 10px 16px; font-size: 11px; letter-spacing: .08em; }
   @media (min-width: 1024px) and (max-width: 1199px) {
     .nav ul { gap: 20px !important; }
-    .header-cta { padding: 12px 16px; font-size: 12px; }
+    .header-cta { padding: 9px 14px; font-size: 11px; }
   }
 
   .menu-btn {
@@ -72,7 +72,7 @@ import { nav, whatsappUrl } from "../data/site";
     display: grid;
     place-items: center;
     background: transparent;
-    border: 1px solid var(--yc-line-dark);
+    border: 1px solid var(--yc-slate);
     color: var(--yc-white);
     cursor: pointer;
   }
@@ -87,14 +87,14 @@ import { nav, whatsappUrl } from "../data/site";
     top: 100%;
     left: 0;
     right: 0;
-    background: var(--yc-black);
-    border-bottom: 1px solid var(--yc-line-dark);
+    background: var(--yc-line-dark);
+    border-bottom: 1px solid var(--yc-black);
     padding: 8px var(--gutter) 24px;
     display: none;
   }
   .nav.is-open { display: block; }
   .nav ul { display: grid; }
-  .nav li { border-bottom: 1px solid var(--yc-line-dark); }
+  .nav li { border-bottom: 1px solid var(--yc-slate); }
   .nav li .nav-link { display: block; padding: 18px 0; border-bottom: 0; font-size: 15px; }
   .nav li .nav-link[aria-current="true"] { box-shadow: inset 3px 0 0 var(--yc-red); padding-left: 12px; }
   .nav-cta { width: 100%; margin-top: 20px; }
