@@ -43,7 +43,7 @@ const pad = (n: number) => String(n).padStart(2, "0");
 <style>
   .proceso { background: var(--yc-white); padding-block: 88px; border-block: 1px solid var(--yc-line); }
   .proceso-head { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 24px; margin-bottom: 40px; }
-  .proceso-head .h2 { max-width: 16ch; }
+  .proceso-head .h2 { max-width: 20ch; }
   .proceso-nav { display: flex; align-items: center; gap: 8px; }
   .proceso-count { font-size: 14px; color: var(--yc-slate); margin-right: 12px; }
   .proceso-arrow {
@@ -53,7 +53,7 @@ const pad = (n: number) => String(n).padStart(2, "0");
   .proceso-arrow:hover { background: var(--yc-black); color: var(--yc-white); }
   .proceso-arrow:disabled { opacity: .3; cursor: default; background: transparent; color: var(--yc-black); }
 
-  .proceso-track-wrap { padding-inline: max(var(--gutter), calc((100vw - var(--container)) / 2 + var(--gutter))); }
+  .proceso-track-wrap { padding-inline: max(var(--gutter), calc((100% - var(--container)) / 2 + var(--gutter))); }
   .proceso-track {
     list-style: none;
     margin: 0;
@@ -69,7 +69,8 @@ const pad = (n: number) => String(n).padStart(2, "0");
   }
   .proceso-track::-webkit-scrollbar { display: none; }
   @media (min-width: 640px) { .proceso-track { grid-auto-columns: minmax(260px, 40%); } }
-  @media (min-width: 1024px) { .proceso-track { grid-auto-columns: calc((var(--container) - 2 * var(--gutter)) / 4); } }
+  @media (min-width: 1024px) { .proceso-track { grid-auto-columns: 25%; } }
+  @media (min-width: 1600px) { .proceso-track { grid-auto-columns: 20%; } }
 
   .station {
     scroll-snap-align: start;

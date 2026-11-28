@@ -39,7 +39,7 @@ const items = await Promise.all(
               src={item.src}
               alt={item.alt}
               widths={[360, 600]}
-              sizes="(min-width: 1024px) 25vw, (min-width: 640px) 33vw, 50vw"
+              sizes="(min-width: 1600px) 17vw, (min-width: 1024px) 25vw, (min-width: 640px) 33vw, 50vw"
               loading="lazy"
               class="tile-img"
             />
@@ -105,6 +105,7 @@ const items = await Promise.all(
   }
   @media (min-width: 640px) { .grid { grid-template-columns: repeat(3, 1fr); } }
   @media (min-width: 1024px) { .grid { grid-template-columns: repeat(4, 1fr); gap: 12px; } }
+  @media (min-width: 1600px) { .grid { grid-template-columns: repeat(6, 1fr); } }
   .tile[hidden] { display: none; }
   .tile-btn {
     display: block;
