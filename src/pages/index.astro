@@ -175,11 +175,22 @@ const mapEmbed = `https://www.google.com/maps?q=${encodeURIComponent("Calle 63 #
     <section class="marcas" aria-labelledby="marcas-title">
       <div class="container marcas-inner">
         <h2 class="h3" id="marcas-title">Rines de gama media y alta</h2>
-        <ul class="marcas-list">
+        <ul class="visually-hidden">
           {brands.map((b) => <li>{b}</li>)}
         </ul>
         <p class="marcas-more">y muchas más marcas de carros y camionetas.</p>
       </div>
+    <div class="marquee" aria-hidden="true">
+      <div class="marquee-track">
+        {[0, 1].map(() => (
+          <div class="marquee-half">
+            {[...brands, ...brands, ...brands].map((b) => (
+              <span class="marquee-item">{b}<span class="marquee-dot"></span></span>
+            ))}
+          </div>
+        ))}
+      </div>
+    </div>
     </section>
 
     <!-- HISTORIA -->
@@ -247,12 +258,12 @@ const mapEmbed = `https://www.google.com/maps?q=${encodeURIComponent("Calle 63 #
         </div>
         <div class="faq-list">
           {faqs.map((f, i) => (
-            <details class="faq-item" name="faq" open={i === 0}>
+            <details class="faq-item" open={i === 0}>
               <summary>
                 <span>{f.q}</span>
                 <span class="faq-icon" aria-hidden="true"></span>
               </summary>
-              <p>{f.a}</p>
+              <div class="faq-answer"><p>{f.a}</p></div>
             </details>
           ))}
         </div>
@@ -391,6 +402,22 @@ const mapEmbed = `https://www.google.com/maps?q=${encodeURIComponent("Calle 63 #
     background: var(--yc-white);
     border: 1px solid var(--yc-line);
   }
+  .svc { position: relative; transition: border-color .3s ease, transform .4s ease; }
+  .svc::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 3px;
+    background: var(--yc-red);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform .45s cubic-bezier(.65, 0, .35, 1);
+  }
+  .svc:hover::after { transform: scaleX(1); }
+  .svc-red::after { background: var(--yc-white); }
+  .svc-light:hover { border-color: var(--yc-black); }
   .svc-text { margin: 0; color: var(--yc-body); font-size: 15px; line-height: 1.6; }
   .svc-flag { margin: 0; font-size: 12px; letter-spacing: .1em; text-transform: uppercase; color: var(--yc-red-text); }
   .svc-featured { border: 1px solid var(--yc-black); border-top: 4px solid var(--yc-red); }
@@ -418,6 +445,9 @@ const mapEmbed = `https://www.google.com/maps?q=${encodeURIComponent("Calle 63 #
   .reasons { list-style: none; margin: 0; padding: 0; display: grid; border-top: 1px solid var(--yc-black); }
   .reason { padding: 24px 0; border-bottom: 1px solid var(--yc-line); }
   .reason p { margin: 10px 0 0; color: var(--yc-body); font-size: 15px; }
+  .reason { position: relative; }
+  .reason .h3 { transition: color .3s ease, transform .3s ease; }
+  .reason:hover .h3 { color: var(--yc-red-text); transform: translateX(6px); }
   @media (min-width: 768px) {
     .reasons { grid-template-columns: repeat(2, 1fr); column-gap: 40px; }
   }
@@ -437,29 +467,42 @@ const mapEmbed = `https://www.google.com/maps?q=${encodeURIComponent("Calle 63 #
   .maq-thumbs { display: contents; }
   .maq-thumbs :global(img) { width: 100%; aspect-ratio: 1; object-fit: cover; }
   .machines { list-style: none; margin: 32px 0 0; padding: 0; border-top: 1px solid var(--yc-black); }
-  .machines li { padding: 20px 0; border-bottom: 1px solid var(--yc-line); }
+  .machines li { padding: 20px 0; border-bottom: 1px solid var(--yc-line); transition: padding .35s ease, box-shadow .35s ease; }
+  .machines li:hover { padding-left: 18px; box-shadow: inset 3px 0 0 var(--yc-red); }
   .machines p { margin: 8px 0 0; color: var(--yc-body); font-size: 15px; }
   @media (min-width: 1024px) {
     .maq-grid { grid-template-columns: 1fr 1fr; gap: 72px; align-items: center; }
   }
 
-  /* MARCAS */
-  .marcas { background: var(--yc-white); border-block: 1px solid var(--yc-line); padding-block: 40px; }
-  .marcas-inner { display: grid; gap: 16px; align-items: center; }
+  /* MARCAS: cinta continua */
+  .marcas { background: var(--yc-white); border-block: 1px solid var(--yc-line); padding-block: 36px 40px; overflow: hidden; }
+  .marcas-inner { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 24px; margin-bottom: 20px; }
   .marcas-inner .h3 { font-size: 14px; color: var(--yc-slate); }
-  .marcas-list { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px 32px; }
-  .marcas-list li {
+  .marcas-more { margin: 0; font-size: 14px; color: var(--yc-slate); }
+  .marquee { overflow: hidden; border-block: 1px solid var(--yc-line); padding-block: 14px; }
+  .marquee-track { display: flex; width: max-content; will-change: transform; }
+  .marquee-half { display: flex; flex: none; }
+  .marquee-item {
+    display: inline-flex;
+    align-items: center;
+    gap: clamp(20px, 3vw, 40px);
+    padding-right: clamp(20px, 3vw, 40px);
     font-family: var(--font-display);
     font-stretch: 125%;
     font-style: italic;
     font-weight: 800;
-    font-size: clamp(22px, 3vw, 34px);
+    font-size: clamp(28px, 4.4vw, 64px);
+    line-height: 1.1;
     text-transform: uppercase;
     color: var(--yc-black);
+    white-space: nowrap;
+    transition: color .3s ease;
   }
-  .marcas-more { margin: 0; font-size: 14px; color: var(--yc-slate); }
-  @media (min-width: 1024px) {
-    .marcas-inner { grid-template-columns: 200px 1fr auto; gap: 40px; }
+  .marquee-item:hover { color: var(--yc-red-text); }
+  .marquee-dot { width: .28em; height: .28em; background: var(--yc-red); flex: none; }
+  @media (prefers-reduced-motion: reduce) {
+    .marquee-track { width: auto; flex-wrap: wrap; }
+    .marquee-half:last-child { display: none; }
   }
 
   /* HISTORIA */
@@ -480,10 +523,14 @@ const mapEmbed = `https://www.google.com/maps?q=${encodeURIComponent("Calle 63 #
     border: 1px solid var(--yc-line-dark);
     padding: 8px 14px;
   }
-  .timeline { list-style: none; margin: 0; padding: 0; border-left: 1px solid var(--yc-line-dark); }
+  .timeline { list-style: none; margin: 0; padding: 0; border-left: 1px solid var(--yc-line-dark); position: relative; --p: 0; }
+  .timeline::after { content: ""; position: absolute; left: -1px; top: 0; width: 2px; height: calc(var(--p) * 100%); background: var(--yc-red); }
   .tl { position: relative; padding: 0 0 28px 28px; }
   .tl::before { content: ""; position: absolute; left: -5px; top: 6px; width: 9px; height: 9px; background: var(--yc-black); border: 1px solid var(--yc-steel); }
-  .tl-now::before { background: var(--yc-red); border-color: var(--yc-red); }
+  .tl-now::before, .tl.is-on::before { background: var(--yc-red); border-color: var(--yc-red); }
+  .tl::before { z-index: 1; transition: background .3s ease, border-color .3s ease; }
+  .tl-year { transition: color .3s ease; }
+  .tl.is-on .tl-year { color: var(--yc-white); }
   .tl-year { display: block; font-size: 22px; color: var(--yc-white); margin-bottom: 4px; }
   .tl p { margin: 0; font-size: 15px; max-width: 46ch; }
   .historia-photos { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 16px; }
@@ -497,7 +544,10 @@ const mapEmbed = `https://www.google.com/maps?q=${encodeURIComponent("Calle 63 #
   .clientes-grid { display: grid; gap: 16px; }
   .clientes .section-head .btn { margin-top: 8px; }
   .audiences { list-style: none; margin: 0; padding: 0; display: grid; gap: 0; border: 1px solid var(--yc-line); background: var(--yc-white); }
-  .audiences li { padding: 28px; border-bottom: 1px solid var(--yc-line); }
+  .audiences li { padding: 28px; border-bottom: 1px solid var(--yc-line); transition: background-color .35s ease, color .35s ease; }
+  .audiences li:hover { background: var(--yc-black); color: var(--yc-white); }
+  .audiences li:hover p { color: var(--yc-silver); }
+  .audiences p { transition: color .35s ease; }
   .audiences li:last-child { border-bottom: 0; }
   .audiences p { margin: 10px 0 0; color: var(--yc-body); font-size: 15px; }
   @media (min-width: 768px) {
@@ -535,6 +585,7 @@ const mapEmbed = `https://www.google.com/maps?q=${encodeURIComponent("Calle 63 #
   .faq-icon::after { transform: rotate(90deg); }
   .faq-item[open] .faq-icon::after { transform: rotate(0deg); }
   .faq-item[open] summary { color: var(--yc-black); }
+  .faq-answer { overflow: hidden; }
   .faq-item p { margin: 0 0 24px; color: var(--yc-body); max-width: 62ch; }
   @media (min-width: 1024px) {
     .faq-grid { grid-template-columns: 5fr 7fr; gap: 64px; }
@@ -588,6 +639,8 @@ const mapEmbed = `https://www.google.com/maps?q=${encodeURIComponent("Calle 63 #
 </style>
 
 <script>
+  import "../scripts/motion";
+
   // Botón flotante: se oculta cuando el hero o el bloque de contacto ya muestran el botón de WhatsApp
   const float = document.querySelector<HTMLElement>(".wa-float");
   if (float) {

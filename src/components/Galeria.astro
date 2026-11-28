@@ -185,15 +185,34 @@ const items = await Promise.all(
 </style>
 
 <script>
+  import gsap from "gsap";
+  import { Flip } from "gsap/Flip";
+  import { ScrollTrigger } from "gsap/ScrollTrigger";
+  gsap.registerPlugin(Flip);
+
   const root = document.querySelector<HTMLElement>("#trabajos")!;
   const filters = root.querySelectorAll<HTMLButtonElement>(".filter");
-  const tiles = root.querySelectorAll<HTMLElement>(".tile");
+  const tiles = Array.from(root.querySelectorAll<HTMLElement>(".tile"));
+  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
+  // Al filtrar, las fotos que quedan se reacomodan deslizándose y las nuevas aparecen
   filters.forEach((btn) =>
     btn.addEventListener("click", () => {
       const f = btn.dataset.filter;
       filters.forEach((b) => b.setAttribute("aria-pressed", String(b === btn)));
-      tiles.forEach((t) => (t.hidden = f !== "todos" && t.dataset.cat !== f));
+      const apply = () => tiles.forEach((t) => (t.hidden = f !== "todos" && t.dataset.cat !== f));
+      if (reduce) return apply();
+      const state = Flip.getState(tiles, { props: "opacity" });
+      apply();
+      gsap.set(tiles.filter((t) => !t.hidden), { opacity: 1, y: 0, scale: 1 });
+      Flip.from(state, {
+        duration: 0.6,
+        ease: "power3.inOut",
+        absolute: true,
+        nested: true,
+        onEnter: (els) => gsap.fromTo(els, { opacity: 0, scale: 0.85 }, { opacity: 1, scale: 1, duration: 0.5, delay: 0.15 }),
+        onComplete: () => ScrollTrigger.refresh(),
+      });
     })
   );
 

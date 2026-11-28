@@ -29,6 +29,16 @@ const ogImage = new URL("/logo-yacar.png", Astro.site);
     <meta property="og:url" content={canonical} />
     <meta property="og:image" content={ogImage} />
 
+    <script is:inline>
+      // Activa las animaciones solo si el visitante no pidió reducir el movimiento.
+      // Si el script de animación no llega a cargar, a los 3 s se muestra todo igual.
+      if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        document.documentElement.classList.add("motion");
+        setTimeout(function () {
+          if (!window.__motionReady) document.documentElement.classList.remove("motion");
+        }, 3000);
+      }
+    </script>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link

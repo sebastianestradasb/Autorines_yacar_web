@@ -1,0 +1,273 @@
+// Movimiento de toda la página. Si el visitante pidió reducir el movimiento, no se anima nada
+// y todo el contenido queda visible desde el inicio.
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+
+gsap.registerPlugin(ScrollTrigger);
+
+const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+const canHover = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+(window as unknown as { __motionReady: boolean }).__motionReady = true;
+
+const $$ = <T extends Element = HTMLElement>(sel: string, root: ParentNode = document) =>
+  Array.from(root.querySelectorAll<T>(sel)) as T[];
+
+/** Parte un titular en palabras, cada una dentro de una "ventana" para que suba desde abajo. */
+function splitWords(el: HTMLElement): HTMLElement[] {
+  if (el.dataset.split) return $$(".w-i", el);
+  el.dataset.split = "1";
+  const text = (el.textContent || "").replace(/\s+/g, " ").trim();
+  el.setAttribute("aria-label", text);
+  el.textContent = "";
+  const inners: HTMLElement[] = [];
+  text.split(" ").forEach((word, i, arr) => {
+    const outer = document.createElement("span");
+    outer.className = "w";
+    outer.setAttribute("aria-hidden", "true");
+    const inner = document.createElement("span");
+    inner.className = "w-i";
+    inner.textContent = word;
+    outer.append(inner);
+    el.append(outer);
+    if (i < arr.length - 1) el.append(" ");
+    inners.push(inner);
+  });
+  return inners;
+}
+
+if (!reduce) {
+  /* ---------- HERO: entrada orquestada ---------- */
+  const hero = document.querySelector<HTMLElement>(".hero");
+  if (hero) {
+    const copy = hero.querySelector<HTMLElement>(".hero-copy")!;
+    const title = hero.querySelector<HTMLElement>(".h1")!;
+    const bg = hero.querySelector<HTMLElement>(".hero-bg");
+    const words = splitWords(title);
+    gsap.set(copy, { opacity: 1 });
+
+    const intro = gsap.timeline({ defaults: { ease: "power4.out" } });
+    if (bg) intro.fromTo(bg, { scale: 1.18 }, { scale: 1, duration: 2.6, ease: "power2.out" }, 0);
+    intro
+      .from(hero.querySelector(".eyebrow"), { opacity: 0, x: -16, duration: 0.6 }, 0.2)
+      .from(words, { yPercent: 115, duration: 1, stagger: 0.07 }, 0.3)
+      .from(hero.querySelector(".lead"), { opacity: 0, y: 20, duration: 0.8 }, 0.75)
+      .from($$(".hero-actions .btn", hero), { opacity: 0, y: 20, duration: 0.7, stagger: 0.1 }, 0.9);
+
+    // Al bajar, la foto se queda atrás y el texto se desvanece
+    if (bg) {
+      gsap.to(bg, {
+        yPercent: 14,
+        ease: "none",
+        scrollTrigger: { trigger: hero, start: "top top", end: "bottom top", scrub: true },
+      });
+    }
+    gsap.to(copy, {
+      y: -60,
+      opacity: 0.15,
+      ease: "none",
+      scrollTrigger: { trigger: hero, start: "center center", end: "bottom top", scrub: true },
+    });
+  }
+
+  /* ---------- Titulares de sección: palabra por palabra ---------- */
+  $$("main .h2:not(#hero-title):not(#proceso-title)").forEach((h) => {
+    const words = splitWords(h);
+    gsap.from(words, {
+      yPercent: 115,
+      duration: 0.9,
+      ease: "power4.out",
+      stagger: 0.05,
+      scrollTrigger: { trigger: h, start: "top 86%", once: true },
+    });
+  });
+
+  // Etiquetas sobre los títulos y párrafos de apertura
+  $$("main .eyebrow:not(.hero .eyebrow):not(.proceso-eyebrow)").forEach((el) => {
+    gsap.from(el, {
+      opacity: 0,
+      x: -16,
+      duration: 0.6,
+      ease: "power2.out",
+      scrollTrigger: { trigger: el, start: "top 90%", once: true },
+    });
+  });
+  $$("main .lead:not(.hero .lead), .contacto-lead, .historia-copy > p").forEach((el) => {
+    gsap.from(el, {
+      opacity: 0,
+      y: 24,
+      duration: 0.8,
+      ease: "power3.out",
+      scrollTrigger: { trigger: el, start: "top 90%", once: true },
+    });
+  });
+
+  /* ---------- Bloques que aparecen en cascada ---------- */
+  const groups = [
+    ".svc",
+    ".reason",
+    ".machines li",
+    ".audiences li",
+    ".faq-item",
+    ".contact-data > div",
+    ".values span",
+    ".svc-note",
+    ".trabajos-cta",
+    ".proceso-close",
+    ".contacto-card",
+    ".tl",
+    ".footer-inner > *",
+  ];
+  groups.forEach((sel) => {
+    const els = $$(sel);
+    if (!els.length) return;
+    gsap.set(els, { opacity: 0, y: 36 });
+    const show = (batch: Element[]) =>
+      gsap.to(batch, { opacity: 1, y: 0, duration: 0.8, ease: "power3.out", stagger: 0.09, overwrite: true });
+    // onLeave / onEnterBack cubren los saltos directos desde el menú (no queda nada oculto)
+    ScrollTrigger.batch(els, { start: "top 90%", once: true, onEnter: show, onLeave: show, onEnterBack: show });
+  });
+
+  // Fotos de la galería: suben en cascada al entrar
+  const tiles = $$("#trabajos .tile");
+  gsap.set(tiles, { opacity: 0, y: 40, scale: 0.96 });
+  const showTiles = (batch: Element[]) =>
+    gsap.to(batch, { opacity: 1, y: 0, scale: 1, duration: 0.8, ease: "power3.out", stagger: 0.07, overwrite: true });
+  ScrollTrigger.batch(tiles, { start: "top 92%", once: true, onEnter: showTiles, onLeave: showTiles, onEnterBack: showTiles });
+
+  /* ---------- Imágenes que se descubren con una cortina ---------- */
+  $$(".maq-video, .maq-thumbs img, .historia-photos img, .trabajos-cmp .cmp-stage").forEach((el) => {
+    gsap.fromTo(
+      el,
+      { clipPath: "inset(100% 0% 0% 0%)" },
+      {
+        clipPath: "inset(0% 0% 0% 0%)",
+        duration: 1.2,
+        ease: "power4.inOut",
+        scrollTrigger: { trigger: el, start: "top 88%", once: true },
+      }
+    );
+  });
+
+  // Paralaje suave en las fotos de la historia
+  const second = document.querySelector(".historia-photos picture:nth-child(2)");
+  if (second) {
+    gsap.fromTo(
+      second,
+      { y: 40 },
+      { y: -40, ease: "none", scrollTrigger: { trigger: ".historia-photos", start: "top bottom", end: "bottom top", scrub: true } }
+    );
+  }
+
+  /* ---------- Cifras que cuentan ---------- */
+  $$(".trust-cell").forEach((cell, i) => {
+    gsap.from(cell, {
+      opacity: 0,
+      y: 24,
+      duration: 0.7,
+      delay: i * 0.08,
+      ease: "power3.out",
+      scrollTrigger: { trigger: ".trust", start: "top 92%", once: true },
+    });
+  });
+  $$(".trust-value").forEach((el) => {
+    const original = el.textContent || "";
+    const match = original.match(/\d+/);
+    if (!match) return;
+    const target = Number(match[0]);
+    const counter = { n: 0 };
+    el.textContent = original.replace(match[0], "0");
+    gsap.to(counter, {
+      n: target,
+      duration: target > 50 ? 1.8 : 1.2,
+      ease: "power2.out",
+      scrollTrigger: { trigger: ".trust", start: "top 92%", once: true },
+      onUpdate: () => (el.textContent = original.replace(match[0], String(Math.round(counter.n)))),
+    });
+  });
+
+  /* ---------- Línea de tiempo que se llena ---------- */
+  const timeline = document.querySelector<HTMLElement>(".timeline");
+  if (timeline) {
+    const points = $$(".tl", timeline);
+    ScrollTrigger.create({
+      trigger: timeline,
+      start: "top 70%",
+      end: "bottom 55%",
+      scrub: 0.3,
+      onUpdate: (self) => {
+        timeline.style.setProperty("--p", self.progress.toFixed(3));
+        points.forEach((p, i) => p.classList.toggle("is-on", self.progress >= i / Math.max(points.length - 1, 1) - 0.02));
+      },
+    });
+  }
+
+  /* ---------- Cinta de marcas: acelera con la velocidad del scroll ---------- */
+  const track = document.querySelector<HTMLElement>(".marquee-track");
+  if (track) {
+    const loop = gsap.to(track, { xPercent: -50, duration: 32, ease: "none", repeat: -1 });
+    let dir = 1;
+    ScrollTrigger.create({
+      trigger: ".marcas",
+      start: "top bottom",
+      end: "bottom top",
+      onUpdate: (self) => {
+        dir = self.direction;
+        const boost = Math.min(Math.abs(self.getVelocity()) / 250, 6);
+        gsap.to(loop, { timeScale: dir * (1 + boost), duration: 0.2, overwrite: true });
+        gsap.to(loop, { timeScale: dir, duration: 1.2, delay: 0.25, overwrite: false });
+      },
+    });
+    track.addEventListener("pointerenter", () => gsap.to(loop, { timeScale: 0.2, duration: 0.6, overwrite: true }));
+    track.addEventListener("pointerleave", () => gsap.to(loop, { timeScale: dir, duration: 0.6, overwrite: true }));
+  }
+
+  /* ---------- Preguntas: abren y cierran con suavidad (una a la vez) ---------- */
+  const items = $$<HTMLDetailsElement>(".faq-item");
+  const closeItem = (d: HTMLDetailsElement) => {
+    const a = d.querySelector<HTMLElement>(".faq-answer")!;
+    gsap.to(a, {
+      height: 0,
+      opacity: 0,
+      duration: 0.35,
+      ease: "power2.inOut",
+      onComplete: () => {
+        d.open = false;
+        gsap.set(a, { clearProps: "height,opacity" });
+      },
+    });
+  };
+  items.forEach((d) => {
+    const summary = d.querySelector("summary")!;
+    const answer = d.querySelector<HTMLElement>(".faq-answer")!;
+    summary.addEventListener("click", (e) => {
+      e.preventDefault();
+      if (d.open) return closeItem(d);
+      items.filter((o) => o !== d && o.open).forEach(closeItem);
+      d.open = true;
+      gsap.fromTo(
+        answer,
+        { height: 0, opacity: 0 },
+        { height: "auto", opacity: 1, duration: 0.45, ease: "power2.out", clearProps: "height,opacity" }
+      );
+    });
+  });
+
+  /* ---------- Botones principales "magnéticos" (solo con mouse) ---------- */
+  if (canHover) {
+    $$(".hero-actions .btn, .svc-cta, .contacto-copy .btn, .trabajos-cta .btn").forEach((btn) => {
+      const x = gsap.quickTo(btn, "x", { duration: 0.5, ease: "power3.out" });
+      const y = gsap.quickTo(btn, "y", { duration: 0.5, ease: "power3.out" });
+      btn.addEventListener("pointermove", (e) => {
+        const r = btn.getBoundingClientRect();
+        x((e.clientX - (r.left + r.width / 2)) * 0.22);
+        y((e.clientY - (r.top + r.height / 2)) * 0.35);
+      });
+      btn.addEventListener("pointerleave", () => {
+        gsap.to(btn, { x: 0, y: 0, duration: 0.8, ease: "elastic.out(1, 0.4)" });
+      });
+    });
+  }
+
+  // Recalcular posiciones cuando terminan de cargar fotos y fuentes
+  window.addEventListener("load", () => ScrollTrigger.refresh());
+}

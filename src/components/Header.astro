@@ -26,6 +26,7 @@ import { nav, whatsappUrl } from "../data/site";
       <span class="bars" aria-hidden="true"><span></span><span></span></span>
     </button>
   </div>
+  <span class="read-progress" aria-hidden="true"></span>
 </header>
 
 <style>
@@ -35,6 +36,18 @@ import { nav, whatsappUrl } from "../data/site";
     position: sticky;
     top: 0;
     z-index: 50;
+  }
+  /* Barra roja que se llena a medida que se recorre la página */
+  .read-progress {
+    position: absolute;
+    left: 0;
+    bottom: -1px;
+    width: 100%;
+    height: 2px;
+    background: var(--yc-red);
+    transform: scaleX(var(--read, 0));
+    transform-origin: left;
+    pointer-events: none;
   }
   .header-inner {
     display: flex;
@@ -147,4 +160,23 @@ import { nav, whatsappUrl } from "../data/site";
     { rootMargin: "-45% 0px -50% 0px" }
   );
   sections.forEach((s) => io.observe(s));
+
+  // Progreso de lectura
+  let ticking = false;
+  const updateRead = () => {
+    const max = document.documentElement.scrollHeight - window.innerHeight;
+    header.style.setProperty("--read", String(max > 0 ? Math.min(window.scrollY / max, 1) : 0));
+    ticking = false;
+  };
+  window.addEventListener(
+    "scroll",
+    () => {
+      if (!ticking) {
+        ticking = true;
+        requestAnimationFrame(updateRead);
+      }
+    },
+    { passive: true }
+  );
+  updateRead();
 </script>
