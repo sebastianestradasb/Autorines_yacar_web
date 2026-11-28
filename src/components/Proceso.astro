@@ -1,132 +1,190 @@
 ---
+// Proceso con scroll animado (adaptado del efecto "you can scroll" de jh3yy):
+// el título queda fijo a la izquierda y los pasos se encienden uno a uno al pasar por el centro.
 import { steps } from "../data/content";
 const pad = (n: number) => String(n).padStart(2, "0");
 ---
 
 <section class="proceso" id="proceso" aria-labelledby="proceso-title">
-  <div class="container">
-    <div class="proceso-head">
-      <div>
-        <p class="eyebrow">Nuestro proceso</p>
+  <div class="container proceso-grid">
+    <aside class="proceso-aside">
+      <div class="proceso-head">
+        <p class="eyebrow proceso-eyebrow">Nuestro proceso</p>
         <h2 class="h2" id="proceso-title">Así recuperamos su rin, paso a paso</h2>
       </div>
-      <div class="proceso-nav">
-        <span class="proceso-count data" aria-live="polite"><span data-current>01</span> / {pad(steps.length)}</span>
-        <button type="button" class="proceso-arrow" data-dir="-1" aria-label="Paso anterior">
-          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square"><path d="M15 5l-7 7 7 7" /></svg>
-        </button>
-        <button type="button" class="proceso-arrow" data-dir="1" aria-label="Paso siguiente">
-          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square"><path d="M9 5l7 7-7 7" /></svg>
-        </button>
+      <div class="proceso-meta" aria-hidden="true">
+        <span class="proceso-count data"><span data-current>01</span><span class="proceso-total"> / {pad(steps.length)}</span></span>
+        <span class="proceso-bar"><span data-bar></span></span>
       </div>
-    </div>
-  </div>
+    </aside>
 
-  <div class="proceso-track-wrap">
-    <ol class="proceso-track" tabindex="0" aria-label="Pasos del proceso de restauración">
+    <ol class="proceso-list">
       {steps.map((step, i) => (
-        <li class:list={["station", { "station-last": i === steps.length - 1 }]}>
-          <span class="station-num data">{pad(i + 1)}</span>
-          <h3 class="h3">{step.title}</h3>
-          <p>{step.text}</p>
+        <li class="step" style={`--i: ${i}`}>
+          <span class="step-num data">{pad(i + 1)}</span>
+          <div>
+            <h3 class="step-title">{step.title}</h3>
+            <p class="step-text">{step.text}</p>
+          </div>
         </li>
       ))}
     </ol>
   </div>
 
   <div class="container">
-    <div class="proceso-bar" aria-hidden="true"><span data-bar></span></div>
     <p class="proceso-close">Usted recibe un rin reparado por dentro y por fuera, no solo pintado.</p>
   </div>
 </section>
 
 <style>
-  .proceso { background: var(--yc-white); padding-block: 88px; border-block: 1px solid var(--yc-line); }
-  .proceso-head { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 24px; margin-bottom: 40px; }
-  .proceso-head .h2 { max-width: 20ch; }
-  .proceso-nav { display: flex; align-items: center; gap: 8px; }
-  .proceso-count { font-size: 14px; color: var(--yc-slate); margin-right: 12px; }
-  .proceso-arrow {
-    width: 48px; height: 48px; display: grid; place-items: center;
-    background: transparent; border: 1.5px solid var(--yc-black); color: var(--yc-black); cursor: pointer;
+  .proceso {
+    background: var(--yc-black);
+    color: var(--yc-white);
+    padding-block: 96px 120px;
   }
-  .proceso-arrow:hover { background: var(--yc-black); color: var(--yc-white); }
-  .proceso-arrow:disabled { opacity: .3; cursor: default; background: transparent; color: var(--yc-black); }
 
-  .proceso-track-wrap { padding-inline: max(var(--gutter), calc((100% - var(--container)) / 2 + var(--gutter))); }
-  .proceso-track {
+  .proceso-grid { display: grid; grid-template-columns: minmax(0, 1fr); }
+
+  /* En móvil el aside se "disuelve" para que el contador quede fijo arriba mientras se recorren los pasos */
+  .proceso-aside { display: contents; }
+  .proceso-head .h2 { color: var(--yc-white); max-width: 14ch; }
+  .proceso-eyebrow { color: var(--yc-silver); }
+
+  .proceso-meta {
+    position: sticky;
+    top: 72px;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-top: 32px;
+    padding-block: 14px;
+    background: var(--yc-black);
+    border-bottom: 1px solid var(--yc-line-dark);
+  }
+  .proceso-count { font-size: 15px; color: var(--yc-white); white-space: nowrap; }
+  .proceso-total { color: var(--yc-steel); }
+  .proceso-bar { flex: 1; height: 2px; background: var(--yc-line-dark); position: relative; }
+  .proceso-bar span { position: absolute; inset: 0 auto 0 0; width: 0; background: var(--yc-red); }
+
+  .proceso-list {
     list-style: none;
     margin: 0;
-    padding: 0;
+    padding: 18vh 0 22vh;
+  }
+  .step {
     display: grid;
-    grid-auto-flow: column;
-    grid-auto-columns: minmax(260px, 78%);
-    overflow-x: auto;
-    scroll-snap-type: x mandatory;
-    scrollbar-width: none;
-    border: 1px solid var(--yc-black);
-    scroll-behavior: smooth;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 16px;
+    align-items: baseline;
+    padding-block: 18px;
+    opacity: .18;
   }
-  .proceso-track::-webkit-scrollbar { display: none; }
-  @media (min-width: 640px) { .proceso-track { grid-auto-columns: minmax(260px, 40%); } }
-  @media (min-width: 1024px) { .proceso-track { grid-auto-columns: 25%; } }
-  @media (min-width: 1600px) { .proceso-track { grid-auto-columns: 20%; } }
-
-  .station {
-    scroll-snap-align: start;
-    padding: 28px 24px 32px;
-    border-right: 1px solid var(--yc-line);
-    min-height: 260px;
-    display: flex;
-    flex-direction: column;
-    gap: 14px;
-    background: var(--yc-white);
+  .step-num { font-size: 14px; color: var(--yc-steel); min-width: 2ch; }
+  .step-title {
+    margin: 0;
+    font-family: var(--font-display);
+    font-stretch: 125%;
+    font-style: italic;
+    font-weight: 800;
+    text-transform: uppercase;
+    font-size: clamp(26px, 7vw, 40px);
+    line-height: 1;
+    color: var(--yc-white);
   }
-  .station:last-child { border-right: 0; }
-  .station-num { font-size: 22px; color: var(--yc-red-text); }
-  .station p { margin: 0; color: var(--yc-body); font-size: 15px; line-height: 1.55; }
-  .station-last { background: var(--yc-black); color: var(--yc-white); }
-  .station-last .station-num { color: var(--yc-white); }
-  .station-last p { color: var(--yc-silver); }
+  .step-text {
+    margin: 10px 0 0;
+    max-width: 46ch;
+    font-size: 15px;
+    line-height: 1.55;
+    color: var(--yc-silver);
+  }
+  .step.is-active .step-num { color: var(--yc-red); }
 
-  .proceso-bar { height: 2px; background: var(--yc-line); margin-top: 24px; }
-  .proceso-bar span { display: block; height: 100%; width: 0; background: var(--yc-red); transition: width .2s linear; }
   .proceso-close {
-    margin: 32px 0 0;
+    margin: 0;
+    padding-top: 32px;
+    border-top: 1px solid var(--yc-line-dark);
     font-family: var(--font-display);
     font-stretch: 112%;
     font-weight: 700;
-    font-size: clamp(18px, 2vw, 22px);
+    font-size: clamp(18px, 2vw, 24px);
     max-width: 40ch;
+    color: var(--yc-white);
+  }
+
+  @media (min-width: 1024px) {
+    .proceso { padding-block: 120px 140px; }
+    .proceso-grid { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(48px, 6vw, 120px); }
+    .proceso-aside {
+      display: block;
+      position: sticky;
+      top: calc(50vh - 120px);
+      align-self: start;
+    }
+    .proceso-meta { position: static; background: none; border: 0; margin-top: 40px; padding: 0; max-width: 360px; }
+    .proceso-count { font-size: 18px; }
+    .proceso-list { padding-block: 30vh 34vh; }
+    .step { padding-block: 22px; gap: 24px; }
+    .step-num { font-size: 16px; }
+    .step-title { font-size: clamp(34px, 3.6vw, 68px); }
+    .step-text { font-size: 16px; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .step { opacity: 1; }
+    .proceso-list { padding-block: 24px; }
   }
 </style>
 
 <script>
-  const root = document.querySelector<HTMLElement>("#proceso")!;
-  const track = root.querySelector<HTMLElement>(".proceso-track")!;
-  const bar = root.querySelector<HTMLElement>("[data-bar]")!;
-  const current = root.querySelector<HTMLElement>("[data-current]")!;
-  const arrows = root.querySelectorAll<HTMLButtonElement>(".proceso-arrow");
-  const stations = [...track.querySelectorAll<HTMLElement>(".station")];
+  import gsap from "gsap";
+  import { ScrollTrigger } from "gsap/ScrollTrigger";
 
-  const update = () => {
-    const max = track.scrollWidth - track.clientWidth;
-    const p = max > 0 ? track.scrollLeft / max : 1;
-    bar.style.width = `${Math.max(p, 0.02) * 100}%`;
-    const w = stations[0].offsetWidth;
-    const idx = Math.min(Math.round(track.scrollLeft / w), stations.length - 1);
-    const shown = p > 0.98 ? stations.length : idx + 1;
-    current.textContent = String(shown).padStart(2, "0");
-    arrows[0].disabled = track.scrollLeft < 4;
-    arrows[1].disabled = track.scrollLeft > max - 4;
+  const section = document.querySelector<HTMLElement>("#proceso")!;
+  const items = gsap.utils.toArray<HTMLElement>(section.querySelectorAll(".step"));
+  const current = section.querySelector<HTMLElement>("[data-current]")!;
+  const bar = section.querySelector<HTMLElement>("[data-bar]")!;
+  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  const setActive = (index: number) => {
+    items.forEach((el, i) => el.classList.toggle("is-active", i === index));
+    current.textContent = String(index + 1).padStart(2, "0");
   };
 
-  arrows.forEach((btn) =>
-    btn.addEventListener("click", () => {
-      track.scrollBy({ left: Number(btn.dataset.dir) * stations[0].offsetWidth, behavior: "smooth" });
-    })
-  );
-  track.addEventListener("scroll", update, { passive: true });
-  window.addEventListener("resize", update);
-  update();
+  if (reduce) {
+    items.forEach((el) => el.classList.add("is-active"));
+  } else {
+    gsap.registerPlugin(ScrollTrigger);
+    gsap.set(items, { opacity: (i: number) => (i === 0 ? 1 : 0.18) });
+
+    // Atenuador: cada paso se enciende al llegar al centro de la pantalla y se apaga al seguir
+    const dimmer = gsap
+      .timeline()
+      .to(items.slice(1), { opacity: 1, stagger: 0.5 })
+      .to(items.slice(0, -1), { opacity: 0.18, stagger: 0.5 }, 0);
+
+    ScrollTrigger.create({
+      trigger: items[0],
+      endTrigger: items[items.length - 1],
+      start: "center center",
+      end: "center center",
+      animation: dimmer,
+      scrub: 0.2,
+      onUpdate: (self) => {
+        bar.style.width = `${Math.max(self.progress, 0.02) * 100}%`;
+      },
+    });
+
+    items.forEach((el, i) =>
+      ScrollTrigger.create({
+        trigger: el,
+        start: "top center",
+        end: "bottom center",
+        onToggle: (self) => self.isActive && setActive(i),
+      })
+    );
+
+    setActive(0);
+  }
 </script>
