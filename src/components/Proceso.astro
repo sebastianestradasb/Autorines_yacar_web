@@ -4,17 +4,43 @@
 import { steps } from "../data/content";
 const pad = (n: number) => String(n).padStart(2, "0");
 
-// Rin dibujado en SVG para el fondo: 5 radios en V, cubo con 5 pernos y un anillo de marcas
+// Rueda completa en SVG para el fondo: llanta con labrado, rin de 10 radios torcidos tipo turbina,
+// disco de freno perforado y un caliper fijo que no gira (la rueda gira detrás de él).
 const C = 200;
-const pt = (deg: number, r: number) => {
+const xy = (deg: number, r: number): [number, number] => {
   const a = ((deg - 90) * Math.PI) / 180;
-  return `${(C + r * Math.cos(a)).toFixed(1)},${(C + r * Math.sin(a)).toFixed(1)}`;
+  return [C + r * Math.cos(a), C + r * Math.sin(a)];
 };
-const spokes = [0, 72, 144, 216, 288].map(
-  (a) => `${pt(a - 9, 64)} ${pt(a - 15, 168)} ${pt(a + 15, 168)} ${pt(a + 9, 64)}`
-);
-const bolts = [36, 108, 180, 252, 324].map((a) => pt(a, 44).split(",").map(Number));
-const ticks = Array.from({ length: 72 }, (_, i) => i * 5);
+const p = (deg: number, r: number) => xy(deg, r).map((n) => n.toFixed(1)).join(" ");
+const range = (n: number, step = 1) => Array.from({ length: n }, (_, i) => i * step);
+
+// Labrado de la llanta: bloques alternos en el borde exterior
+const tread = range(60, 6).map((a) => {
+  const w = a % 12 === 0 ? 2.2 : 1.4;
+  return `M${p(a - w, 196)} L${p(a + w, 196)} L${p(a + w * 0.8, 184)} L${p(a - w * 0.8, 184)}Z`;
+});
+
+// Radios torcidos: cada uno nace en el cubo y se curva hacia el borde
+const spokes = range(10, 36).map((a) => {
+  const twist = 22;
+  return [
+    `M${p(a - 4, 52)}`,
+    `Q${p(a + twist * 0.35 - 5, 110)} ${p(a + twist - 8, 152)}`,
+    `L${p(a + twist + 2, 152)}`,
+    `Q${p(a + twist * 0.35 + 5, 106)} ${p(a + 4, 52)}Z`,
+  ].join(" ");
+});
+
+// Perforaciones del disco de freno en espiral
+const holes = range(36, 10).flatMap((a) => [xy(a, 104), xy(a + 5, 116)]);
+
+// Tuercas hexagonales
+const hex = (cx: number, cy: number, r: number) =>
+  range(6, 60).map((a) => xy(a, r).map((v, i) => (i === 0 ? v - C + cx : v - C + cy)).map((n) => n.toFixed(1)).join(",")).join(" ");
+const nuts = range(5, 72).map((a) => xy(a + 18, 34));
+
+// Caliper fijo (arco grueso sobre el disco, en el cuadrante visible)
+const caliper = `M${p(28, 96)} A96 96 0 0 1 ${p(74, 96)} L${p(76, 132)} A132 132 0 0 0 ${p(26, 132)}Z`;
 ---
 
 <section class="proceso" id="proceso" aria-labelledby="proceso-title">
@@ -22,22 +48,29 @@ const ticks = Array.from({ length: 72 }, (_, i) => i * 5);
     <div class="rim-sticky">
       <div class="rim-wrap" data-rim-wrap>
         <svg class="rim" viewBox="0 0 400 400" fill="none">
-          <g class="rim-ticks" data-rim-ticks>
-            {ticks.map((t) => (
-              <line
-                x1={pt(t, 198).split(",")[0]} y1={pt(t, 198).split(",")[1]}
-                x2={pt(t, t % 30 === 0 ? 186 : 192).split(",")[0]} y2={pt(t, t % 30 === 0 ? 186 : 192).split(",")[1]}
-              />
-            ))}
+          <!-- Disco de freno perforado: gira junto con la rueda -->
+          <g class="w-disc" data-disc>
+            <circle cx={C} cy={C} r="124" />
+            <circle cx={C} cy={C} r="92" class="w-thin" />
+            {holes.map(([x, y]) => <circle cx={x.toFixed(1)} cy={y.toFixed(1)} r="2.4" class="w-hole" />)}
           </g>
-          <g class="rim-body" data-rim>
-            <circle cx={C} cy={C} r="178" />
-            <circle cx={C} cy={C} r="170" class="rim-lip" />
-            {spokes.map((p) => <polygon points={p} class="rim-spoke" />)}
-            <circle cx={C} cy={C} r="64" />
-            <circle cx={C} cy={C} r="22" />
-            {bolts.map(([x, y]) => <circle cx={x} cy={y} r="6" />)}
+
+          <!-- Rueda: llanta, rin, radios y cubo -->
+          <g class="w-wheel" data-rim>
+            <circle cx={C} cy={C} r="196" />
+            <circle cx={C} cy={C} r="172" />
+            {tread.map((d) => <path d={d} class="w-tread" />)}
+            <circle cx={C} cy={C} r="164" class="w-lip" />
+            <circle cx={C} cy={C} r="156" class="w-cut" />
+            {spokes.map((d) => <path d={d} class="w-spoke" />)}
+            <circle cx={C} cy={C} r="54" class="w-hub" />
+            {nuts.map(([x, y]) => <polygon points={hex(x, y, 6)} class="w-nut" />)}
+            <polygon points={hex(C, C, 16)} class="w-cap" />
+            <circle cx={C} cy={C} r="6" class="w-cap-dot" />
           </g>
+
+          <!-- Caliper: fijo, por encima de todo -->
+          <path d={caliper} class="w-caliper" />
         </svg>
       </div>
     </div>
@@ -84,20 +117,36 @@ const ticks = Array.from({ length: 72 }, (_, i) => i * 5);
 
   /* Fondo: rin rojo que gira con el scroll y se inclina hacia el cursor */
   .proceso-bg { position: absolute; inset: 0; z-index: -1; overflow: clip; pointer-events: none; }
+  /* La rueda vive en la esquina inferior izquierda, con su centro fuera de la pantalla,
+     para que solo asome un cuarto: así no toca los pasos de la derecha */
   .rim-sticky {
     position: sticky;
     top: 0;
     height: 100vh;
-    display: grid;
-    place-items: center end;
   }
-  .rim-wrap { width: min(115vw, 620px); aspect-ratio: 1; margin-right: -38%; opacity: .4; }
+  .rim-wrap {
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    width: min(150vw, 760px);
+    aspect-ratio: 1;
+    translate: -50% 50%;
+    opacity: .28;
+  }
   .rim { width: 100%; height: 100%; overflow: visible; }
 
-  .rim circle, .rim polygon { stroke: var(--yc-red); stroke-width: 1.6; }
-  .rim .rim-lip { stroke-width: .6; stroke-dasharray: 2 6; }
-  .rim-spoke { fill: rgba(225, 15, 26, .06); }
-  .rim-ticks line { stroke: var(--yc-red); stroke-width: 1; opacity: .7; }
+  .rim circle, .rim path, .rim polygon { stroke: var(--yc-red); stroke-width: 1.4; vector-effect: non-scaling-stroke; }
+  .rim .w-thin { stroke-width: .8; stroke-dasharray: 1 5; }
+  .rim .w-hole { fill: var(--yc-red); stroke: none; opacity: .7; }
+  .rim .w-tread { fill: rgba(225, 15, 26, .35); stroke-width: .8; }
+  .rim .w-lip { stroke-width: 2.4; }
+  .rim .w-cut { stroke-width: .8; stroke-dasharray: 10 4 2 4; }
+  .rim .w-spoke { fill: rgba(225, 15, 26, .14); }
+  .rim .w-hub { fill: var(--yc-black); }
+  .rim .w-nut { fill: rgba(225, 15, 26, .5); stroke-width: .8; }
+  .rim .w-cap { fill: var(--yc-black); stroke-width: 1.8; }
+  .rim .w-cap-dot { fill: var(--yc-red); stroke: none; }
+  .rim .w-caliper { fill: var(--yc-red); stroke: none; }
 
   .proceso-grid { display: grid; grid-template-columns: minmax(0, 1fr); }
   .proceso-head .h2 span { display: block; white-space: nowrap; }
@@ -182,7 +231,7 @@ const ticks = Array.from({ length: 72 }, (_, i) => i * 5);
     }
     .proceso-head .h2 { font-size: clamp(24px, 2.05vw, 42px); line-height: 1.04; }
     .proceso-head .h2 span { white-space: nowrap; }
-    .rim-wrap { width: min(96vh, 920px); margin-right: -14%; opacity: .45; }
+    .rim-wrap { width: min(86vh, 880px); opacity: .6; }
     .proceso-meta { position: static; background: none; border: 0; margin-top: 40px; padding: 0; max-width: 360px; }
     .proceso-count { font-size: 18px; }
     .proceso-list { padding-block: 30vh 34vh; }
@@ -240,16 +289,16 @@ const ticks = Array.from({ length: 72 }, (_, i) => i * 5);
       },
     });
 
-    // Rin de fondo: el cuerpo gira con el scroll y el anillo de marcas en sentido contrario
+    // Rueda de fondo: rin y disco giran con el scroll; el caliper queda fijo
     const rim = section.querySelector<SVGGElement>("[data-rim]");
-    const ticks = section.querySelector<SVGGElement>("[data-rim-ticks]");
+    const disc = section.querySelector<SVGGElement>("[data-disc]");
     const wrap = section.querySelector<HTMLElement>("[data-rim-wrap]");
-    if (rim && ticks && wrap) {
+    if (rim && disc && wrap) {
       gsap.timeline({
         scrollTrigger: { trigger: section, start: "top bottom", end: "bottom top", scrub: 0.6 },
       })
-        .fromTo(rim, { rotation: 0, svgOrigin: "200 200" }, { rotation: 540, svgOrigin: "200 200", ease: "none" }, 0)
-        .fromTo(ticks, { rotation: 0, svgOrigin: "200 200" }, { rotation: -180, svgOrigin: "200 200", ease: "none" }, 0);
+        .fromTo(rim, { rotation: 0, svgOrigin: "200 200" }, { rotation: 720, svgOrigin: "200 200", ease: "none" }, 0)
+        .fromTo(disc, { rotation: 0, svgOrigin: "200 200" }, { rotation: 720, svgOrigin: "200 200", ease: "none" }, 0);
 
       // Se inclina suavemente hacia el cursor
       const moveX = gsap.quickTo(wrap, "x", { duration: 0.8, ease: "power3.out" });
@@ -258,9 +307,9 @@ const ticks = Array.from({ length: 72 }, (_, i) => i * 5);
       section.addEventListener("pointermove", (e) => {
         const dx = e.clientX / window.innerWidth - 0.5;
         const dy = e.clientY / window.innerHeight - 0.5;
-        moveX(dx * 40);
-        moveY(dy * 40);
-        tilt(dx * 18);
+        moveX(dx * 30);
+        moveY(dy * 30);
+        tilt(dx * 14);
       });
       section.addEventListener("pointerleave", () => {
         moveX(0);
