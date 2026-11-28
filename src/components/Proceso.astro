@@ -3,14 +3,51 @@
 // el título queda fijo a la izquierda y los pasos se encienden uno a uno al pasar por el centro.
 import { steps } from "../data/content";
 const pad = (n: number) => String(n).padStart(2, "0");
+
+// Rin dibujado en SVG para el fondo: 5 radios en V, cubo con 5 pernos y un anillo de marcas
+const C = 200;
+const pt = (deg: number, r: number) => {
+  const a = ((deg - 90) * Math.PI) / 180;
+  return `${(C + r * Math.cos(a)).toFixed(1)},${(C + r * Math.sin(a)).toFixed(1)}`;
+};
+const spokes = [0, 72, 144, 216, 288].map(
+  (a) => `${pt(a - 9, 64)} ${pt(a - 15, 168)} ${pt(a + 15, 168)} ${pt(a + 9, 64)}`
+);
+const bolts = [36, 108, 180, 252, 324].map((a) => pt(a, 44).split(",").map(Number));
+const ticks = Array.from({ length: 72 }, (_, i) => i * 5);
 ---
 
 <section class="proceso" id="proceso" aria-labelledby="proceso-title">
+  <div class="proceso-bg" aria-hidden="true">
+    <div class="rim-sticky">
+      <div class="rim-wrap" data-rim-wrap>
+        <svg class="rim" viewBox="0 0 400 400" fill="none">
+          <g class="rim-ticks" data-rim-ticks>
+            {ticks.map((t) => (
+              <line
+                x1={pt(t, 198).split(",")[0]} y1={pt(t, 198).split(",")[1]}
+                x2={pt(t, t % 30 === 0 ? 186 : 192).split(",")[0]} y2={pt(t, t % 30 === 0 ? 186 : 192).split(",")[1]}
+              />
+            ))}
+          </g>
+          <g class="rim-body" data-rim>
+            <circle cx={C} cy={C} r="178" />
+            <circle cx={C} cy={C} r="170" class="rim-lip" />
+            {spokes.map((p) => <polygon points={p} class="rim-spoke" />)}
+            <circle cx={C} cy={C} r="64" />
+            <circle cx={C} cy={C} r="22" />
+            {bolts.map(([x, y]) => <circle cx={x} cy={y} r="6" />)}
+          </g>
+        </svg>
+      </div>
+    </div>
+  </div>
+
   <div class="container proceso-grid">
     <aside class="proceso-aside">
       <div class="proceso-head">
         <p class="eyebrow proceso-eyebrow">Nuestro proceso</p>
-        <h2 class="h2" id="proceso-title">Así recuperamos su rin, paso a paso</h2>
+        <h2 class="h2" id="proceso-title"><span>Así recuperamos</span> <span>su rin, paso a paso</span></h2>
       </div>
       <div class="proceso-meta" aria-hidden="true">
         <span class="proceso-count data"><span data-current>01</span><span class="proceso-total"> / {pad(steps.length)}</span></span>
@@ -38,16 +75,37 @@ const pad = (n: number) => String(n).padStart(2, "0");
 
 <style>
   .proceso {
+    position: relative;
+    isolation: isolate;
     background: var(--yc-black);
     color: var(--yc-white);
     padding-block: 96px 120px;
   }
 
+  /* Fondo: rin rojo que gira con el scroll y se inclina hacia el cursor */
+  .proceso-bg { position: absolute; inset: 0; z-index: -1; overflow: clip; pointer-events: none; }
+  .rim-sticky {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    display: grid;
+    place-items: center end;
+  }
+  .rim-wrap { width: min(115vw, 620px); aspect-ratio: 1; margin-right: -38%; opacity: .4; }
+  .rim { width: 100%; height: 100%; overflow: visible; }
+
+  .rim circle, .rim polygon { stroke: var(--yc-red); stroke-width: 1.6; }
+  .rim .rim-lip { stroke-width: .6; stroke-dasharray: 2 6; }
+  .rim-spoke { fill: rgba(225, 15, 26, .06); }
+  .rim-ticks line { stroke: var(--yc-red); stroke-width: 1; opacity: .7; }
+
   .proceso-grid { display: grid; grid-template-columns: minmax(0, 1fr); }
+  .proceso-head .h2 span { display: block; white-space: nowrap; }
+  .proceso-head .h2 { font-size: clamp(20px, 5.8vw, 34px); }
 
   /* En móvil el aside se "disuelve" para que el contador quede fijo arriba mientras se recorren los pasos */
   .proceso-aside { display: contents; }
-  .proceso-head .h2 { color: var(--yc-red); max-width: 16ch; text-wrap: balance; }
+  .proceso-head .h2 { color: var(--yc-red); }
   .proceso-eyebrow { color: var(--yc-silver); }
 
   .proceso-meta {
@@ -122,7 +180,9 @@ const pad = (n: number) => String(n).padStart(2, "0");
       top: calc(50vh - 120px);
       align-self: start;
     }
-    .proceso-head .h2 { font-size: clamp(30px, 2.6vw, 46px); line-height: 1.02; }
+    .proceso-head .h2 { font-size: clamp(24px, 2.05vw, 42px); line-height: 1.04; }
+    .proceso-head .h2 span { white-space: nowrap; }
+    .rim-wrap { width: min(96vh, 920px); margin-right: -14%; opacity: .45; }
     .proceso-meta { position: static; background: none; border: 0; margin-top: 40px; padding: 0; max-width: 360px; }
     .proceso-count { font-size: 18px; }
     .proceso-list { padding-block: 30vh 34vh; }
@@ -157,25 +217,58 @@ const pad = (n: number) => String(n).padStart(2, "0");
     items.forEach((el) => el.classList.add("is-active"));
   } else {
     gsap.registerPlugin(ScrollTrigger);
-    gsap.set(items, { opacity: (i: number) => (i === 0 ? 1 : 0.18) });
-
-    // Atenuador: cada paso se enciende al llegar al centro de la pantalla y se apaga al seguir
-    const dimmer = gsap
-      .timeline()
-      .to(items.slice(1), { opacity: 1, stagger: 0.5 })
-      .to(items.slice(0, -1), { opacity: 0.18, stagger: 0.5 }, 0);
+    setActive(0);
+    // Atenuador: cada paso llega a su brillo máximo justo cuando su centro cruza el centro de la pantalla
+    items.forEach((el, i) => {
+      const first = i === 0;
+      const last = i === items.length - 1;
+      gsap
+        .timeline({
+          scrollTrigger: { trigger: el, start: "center 80%", end: "center 20%", scrub: 0.2 },
+        })
+        .fromTo(el, { opacity: first ? 1 : 0.18 }, { opacity: 1, ease: "none" })
+        .to(el, { opacity: last ? 1 : 0.18, ease: "none" });
+    });
 
     ScrollTrigger.create({
       trigger: items[0],
       endTrigger: items[items.length - 1],
       start: "center center",
       end: "center center",
-      animation: dimmer,
-      scrub: 0.2,
       onUpdate: (self) => {
         bar.style.width = `${Math.max(self.progress, 0.02) * 100}%`;
       },
     });
+
+    // Rin de fondo: el cuerpo gira con el scroll y el anillo de marcas en sentido contrario
+    const rim = section.querySelector<SVGGElement>("[data-rim]");
+    const ticks = section.querySelector<SVGGElement>("[data-rim-ticks]");
+    const wrap = section.querySelector<HTMLElement>("[data-rim-wrap]");
+    if (rim && ticks && wrap) {
+      gsap.timeline({
+        scrollTrigger: { trigger: section, start: "top bottom", end: "bottom top", scrub: 0.6 },
+      })
+        .fromTo(rim, { rotation: 0, svgOrigin: "200 200" }, { rotation: 540, svgOrigin: "200 200", ease: "none" }, 0)
+        .fromTo(ticks, { rotation: 0, svgOrigin: "200 200" }, { rotation: -180, svgOrigin: "200 200", ease: "none" }, 0);
+
+      // Se inclina suavemente hacia el cursor
+      const moveX = gsap.quickTo(wrap, "x", { duration: 0.8, ease: "power3.out" });
+      const moveY = gsap.quickTo(wrap, "y", { duration: 0.8, ease: "power3.out" });
+      const tilt = gsap.quickTo(wrap, "rotationY", { duration: 0.8, ease: "power3.out" });
+      section.addEventListener("pointermove", (e) => {
+        const dx = e.clientX / window.innerWidth - 0.5;
+        const dy = e.clientY / window.innerHeight - 0.5;
+        moveX(dx * 40);
+        moveY(dy * 40);
+        tilt(dx * 18);
+      });
+      section.addEventListener("pointerleave", () => {
+        moveX(0);
+        moveY(0);
+        tilt(0);
+      });
+      gsap.set(wrap, { transformPerspective: 900 });
+    }
 
     items.forEach((el, i) =>
       ScrollTrigger.create({
@@ -186,6 +279,5 @@ const pad = (n: number) => String(n).padStart(2, "0");
       })
     );
 
-    setActive(0);
   }
 </script>
