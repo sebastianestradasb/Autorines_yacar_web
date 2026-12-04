@@ -1,0 +1,16 @@
+---
+// Datos clave de un servicio (entrega, garantía, para quién...) en una franja negra
+import type { Fact } from "../data/pages";
+const { facts } = Astro.props as { facts: Fact[] };
+---
+
+<section class="facts" aria-label="Datos clave">
+  <dl class="container facts-grid" style={`--n: ${facts.length}`}>
+    {facts.map((f) => (
+      <div class="fact">
+        <dt class="data">{f.label}</dt>
+        <dd>{f.value}</dd>
+      </div>
+    ))}
+  </dl>
+</section>

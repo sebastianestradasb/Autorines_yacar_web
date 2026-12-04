@@ -1,7 +1,21 @@
 ---
 // Proceso con scroll animado (adaptado del efecto "you can scroll" de jh3yy):
 // el título queda fijo a la izquierda y los pasos se encienden uno a uno al pasar por el centro.
-import { steps } from "../data/content";
+import { steps as defaultSteps } from "../data/content";
+import type { Step } from "../data/pages";
+
+interface Props {
+  eyebrow?: string;
+  lines?: [string, string]; // título en dos renglones
+  steps?: Step[];
+  close?: string;
+}
+const {
+  eyebrow = "Nuestro proceso",
+  lines = ["Así recuperamos", "su rin, paso a paso"],
+  steps = defaultSteps,
+  close,
+} = Astro.props;
 const pad = (n: number) => String(n).padStart(2, "0");
 
 // Rueda completa en SVG para el fondo: llanta con labrado, rin de 10 radios torcidos tipo turbina,
@@ -47,8 +61,8 @@ const caliper = `M${p(28, 96)} A96 96 0 0 1 ${p(74, 96)} L${p(76, 132)} A132 132
   <div class="container proceso-grid">
     <aside class="proceso-aside">
       <div class="proceso-head">
-        <p class="eyebrow proceso-eyebrow">Nuestro proceso</p>
-        <h2 class="h2" id="proceso-title"><span>Así recuperamos</span> <span>su rin, paso a paso</span></h2>
+        <p class="eyebrow proceso-eyebrow">{eyebrow}</p>
+        <h2 class="h2" id="proceso-title"><span>{lines[0]}</span> <span>{lines[1]}</span></h2>
       </div>
       <div class="proceso-dock">
       <div class="proceso-meta" aria-hidden="true">
@@ -98,9 +112,11 @@ const caliper = `M${p(28, 96)} A96 96 0 0 1 ${p(74, 96)} L${p(76, 132)} A132 132
     </ol>
   </div>
 
-  <div class="container">
-    <p class="proceso-close">Usted recibe un rin reparado por dentro y por fuera, no solo pintado.</p>
-  </div>
+  {close && (
+    <div class="container">
+      <p class="proceso-close">{close}</p>
+    </div>
+  )}
 </section>
 
 <style>

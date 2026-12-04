@@ -1,0 +1,41 @@
+---
+// Datos de contacto + mapa (bloque rojo). El correo no se muestra por pedido del equipo;
+// "Domingos y festivos" queda fuera hasta que el cliente lo confirme.
+import { site, hours, whatsappUrl } from "../data/site";
+interface Props {
+  title?: string;
+  text?: string;
+}
+const {
+  title = "Visítenos o escríbanos",
+  text = `${site.address}. Recogemos y entregamos sus rines en Bogotá y alrededores.`,
+} = Astro.props;
+const mapEmbed = `https://www.google.com/maps?q=${encodeURIComponent("Calle 63 #26-28, Bogotá, Colombia")}&output=embed`;
+---
+
+<section class="contacto" id="ubicacion" aria-labelledby="contacto-title">
+  <div class="container contacto-grid">
+    <div class="contacto-copy">
+      <h2 class="h2" id="contacto-title">{title}</h2>
+      <p class="contacto-lead">{text}</p>
+      <div class="contacto-actions">
+        <a class="btn btn-white" href={whatsappUrl()} target="_blank" rel="noopener">Cotizar por WhatsApp</a>
+        <a class="btn btn-ghost-light" href={site.mapsUrl} target="_blank" rel="noopener">Cómo llegar</a>
+      </div>
+    </div>
+
+    <div class="contacto-card">
+      <dl class="contact-data">
+        <div><dt class="data">Dirección</dt><dd>{site.address}</dd></div>
+        {hours.map((h) => <div><dt class="data">{h.days}</dt><dd>{h.time}</dd></div>)}
+        <div><dt class="data">WhatsApp</dt><dd><a href={whatsappUrl()} target="_blank" rel="noopener">{site.whatsappDisplay}</a></dd></div>
+        <div><dt class="data">Domicilio</dt><dd>Bogotá y alrededores</dd></div>
+        <div><dt class="data">Instagram</dt><dd><a href={site.social.instagram} target="_blank" rel="noopener">@autorines_yacar</a></dd></div>
+        <div><dt class="data">TikTok</dt><dd><a href={site.social.tiktok} target="_blank" rel="noopener">@rines_bogota</a></dd></div>
+        <div><dt class="data">Facebook</dt><dd><a href={site.social.facebook} target="_blank" rel="noopener">Autorines_Yacar</a></dd></div>
+      </dl>
+      <iframe class="map" title="Mapa de Autorines Yacar, Calle 63 #26-28, Bogotá" src={mapEmbed} loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+      <a class="btn btn-secondary map-btn" href={site.mapsUrl} target="_blank" rel="noopener">Cómo llegar (Google Maps)</a>
+    </div>
+  </div>
+</section>

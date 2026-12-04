@@ -1,0 +1,43 @@
+---
+// Página 8 · Contacto: datos, mapa, formulario de cotización, servicio a domicilio y preguntas generales
+import Site from "../layouts/Site.astro";
+import PageHero from "../components/PageHero.astro";
+import ContactInfo from "../components/ContactInfo.astro";
+import QuoteForm from "../components/QuoteForm.astro";
+import FeatureBand from "../components/FeatureBand.astro";
+import Faq from "../components/Faq.astro";
+import heroContacto from "../assets/fotos/taller-fachada.jpg";
+import { contactFaqs } from "../data/pages";
+import { site, whatsappUrl } from "../data/site";
+---
+
+<Site
+  title="Contacto y Ubicación | Autorines Yacar Bogotá"
+  description="Visítenos en la Calle 63 #26-28, Bogotá, o escríbanos por WhatsApp. Lunes a viernes 8:00 a.m. – 6:00 p.m., sábados 8:00 a.m. – 5:00 p.m."
+  ctaBand={false}
+>
+  <PageHero
+    label="Contacto"
+    title="Visítenos o escríbanos"
+    text="Envíenos fotos de su rin por WhatsApp y le decimos qué se puede hacer. O pase por el taller."
+    image={heroContacto}
+    position="center 40%"
+    primary={{ label: "Cotizar por WhatsApp", href: whatsappUrl(), external: true }}
+    secondary={{ label: "Cómo llegar", href: "#ubicacion" }}
+  />
+
+  <ContactInfo title="Dónde estamos" text={`${site.address}. Lunes a viernes de 8:00 a.m. a 6:00 p.m. y sábados de 8:00 a.m. a 5:00 p.m.`} />
+
+  <QuoteForm />
+
+  <FeatureBand
+    id="domicilio"
+    eyebrow="Servicio a domicilio"
+    title="Vamos por sus rines"
+    text="Tenemos tres vehículos para recoger y entregar sus rines en Bogotá y alrededores. Escríbanos por WhatsApp y coordinamos."
+    tone="red"
+    cta={{ label: "Coordinar recogida", href: whatsappUrl("Hola, quiero coordinar la recogida de mis rines a domicilio."), external: true }}
+  />
+
+  <Faq items={contactFaqs} />
+</Site>

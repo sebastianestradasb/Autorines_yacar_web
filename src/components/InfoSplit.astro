@@ -1,0 +1,34 @@
+---
+// "Qué es" a la izquierda y la lista de "¿Cuándo lo necesita?" a la derecha
+interface Props {
+  eyebrow?: string;
+  title: string;
+  paragraphs: string[];
+  listTitle?: string;
+  items?: string[];
+}
+const { eyebrow = "El servicio", title, paragraphs, listTitle, items = [] } = Astro.props;
+---
+
+<section class="info" aria-labelledby="info-title">
+  <div class="container info-grid">
+    <div class="info-copy">
+      <p class="eyebrow">{eyebrow}</p>
+      <h2 class="h2" id="info-title">{title}</h2>
+      {paragraphs.map((p) => <p class="info-p">{p}</p>)}
+    </div>
+    {items.length > 0 && (
+      <div class="info-side">
+        {listTitle && <h3 class="info-list-title">{listTitle}</h3>}
+        <ul class="checklist">
+          {items.map((it) => (
+            <li>
+              <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M4 10.5l4 4 8-9" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square" /></svg>
+              <span>{it}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
+    )}
+  </div>
+</section>

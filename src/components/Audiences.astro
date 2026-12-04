@@ -1,0 +1,29 @@
+---
+import { audiences } from "../data/content";
+import { whatsappUrl } from "../data/site";
+interface Props {
+  eyebrow?: string;
+  title?: string;
+  lead?: string;
+}
+const { eyebrow = "Para quién trabajamos", title = "Atendemos a particulares y empresas", lead } = Astro.props;
+---
+
+<section class="clientes" aria-labelledby="clientes-title">
+  <div class="container clientes-grid">
+    <div class="section-head">
+      <p class="eyebrow">{eyebrow}</p>
+      <h2 class="h2" id="clientes-title">{title}</h2>
+      {lead && <p class="lead">{lead}</p>}
+      <a class="btn btn-secondary" href={whatsappUrl("Hola, escribo de parte de una empresa y quiero hablar sobre sus servicios de rines.")} target="_blank" rel="noopener">Hablemos de su empresa</a>
+    </div>
+    <ul class="audiences">
+      {audiences.map((a) => (
+        <li>
+          <h3 class="h3">{a.title}</h3>
+          <p>{a.text}</p>
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>

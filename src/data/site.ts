@@ -23,10 +23,23 @@ export const site = {
 export const whatsappUrl = (message: string = site.whatsappMessage) =>
   `https://wa.me/${site.whatsappNumber}?text=${encodeURIComponent(message)}`;
 
+export const hours = [
+  { days: "Lunes a viernes", time: "8:00 a.m. – 6:00 p.m." },
+  { days: "Sábados", time: "8:00 a.m. – 5:00 p.m." },
+];
+
+// Menú principal: "Servicios" es un desplegable con las 4 páginas de servicio
+export const services = [
+  { label: "Restauración y personalización", href: "/restauracion-de-rines" },
+  { label: "Pintura de calipers", href: "/pintura-de-calipers" },
+  { label: "Reparación y reconstrucción", href: "/reparacion-de-rines" },
+  { label: "Alineación y balanceo", href: "/alineacion-y-balanceo" },
+];
+
 export const nav = [
-  { label: "Servicios", href: "#servicios" },
-  { label: "Nosotros", href: "#nosotros" },
-  { label: "Trabajos", href: "#trabajos" },
-  { label: "Preguntas", href: "#preguntas" },
-  { label: "Contacto", href: "#contacto" },
+  { label: "Inicio", href: "/" },
+  { label: "Servicios", href: "/#servicios", children: services },
+  { label: "Nosotros", href: "/nosotros" },
+  { label: "Galería", href: "/galeria" },
+  { label: "Contacto", href: "/contacto" },
 ];

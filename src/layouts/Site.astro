@@ -1,0 +1,62 @@
+---
+// Estructura común a las 8 páginas: menú, contenido, franja de llamado (opcional), pie y botón flotante
+import Base from "./Base.astro";
+import Header from "../components/Header.astro";
+import Footer from "../components/Footer.astro";
+import CtaBand from "../components/CtaBand.astro";
+import WaFloat from "../components/WaFloat.astro";
+
+interface Props {
+  title: string;
+  description: string;
+  wa?: string; // mensaje de WhatsApp de la página
+  ctaBand?: boolean; // franja "¿Sus rines tienen golpes...?" antes del pie
+}
+const { title, description, wa, ctaBand = true } = Astro.props;
+---
+
+<Base title={title} description={description}>
+  <a class="skip" href="#contenido">Saltar al contenido</a>
+  <Header waMessage={wa} />
+  <main id="contenido">
+    <slot />
+    {ctaBand && <CtaBand message={wa} />}
+  </main>
+  <Footer />
+  <WaFloat message={wa} />
+</Base>
+
+<script>
+  import "../scripts/motion";
+
+  // Botón flotante: se oculta cuando ya hay un botón de WhatsApp grande a la vista
+  const float = document.querySelector<HTMLElement>(".wa-float");
+  if (float) {
+    const visible = new Set<Element>();
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach((e) => (e.isIntersecting ? visible.add(e.target) : visible.delete(e.target)));
+      float.classList.toggle("is-hidden", visible.size > 0);
+    });
+    document.querySelectorAll(".hero-actions, .cta-banner, .contacto, .quote").forEach((el) => io.observe(el));
+  }
+
+  // Videos del taller: se reproducen solo cuando están en pantalla y sin movimiento reducido
+  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  document.querySelectorAll<HTMLVideoElement>("video[data-autoplay]").forEach((video) => {
+    if (reduce) {
+      video.controls = true;
+      return;
+    }
+    new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          video.preload = "auto";
+          video.play().catch(() => (video.controls = true));
+        } else {
+          video.pause();
+        }
+      },
+      { threshold: 0.25 }
+    ).observe(video);
+  });
+</script>

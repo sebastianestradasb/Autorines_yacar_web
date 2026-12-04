@@ -1,0 +1,33 @@
+---
+import { Picture } from "astro:assets";
+import fachada from "../assets/fotos/taller-fachada.jpg";
+import interior from "../assets/fotos/taller-interior.jpg";
+import { timeline } from "../data/content";
+import { aboutHistory } from "../data/pages";
+---
+
+<section class="historia" id="historia" aria-labelledby="historia-title">
+  <div class="container historia-grid">
+    <div class="historia-copy">
+      <p class="eyebrow eyebrow-dark">Nuestra historia</p>
+      <h2 class="h2" id="historia-title">De un pequeño negocio a un taller especializado</h2>
+      {aboutHistory.map((p) => <p>{p}</p>)}
+      <p class="values"><span>Responsabilidad</span><span>Honradez</span><span>Sinceridad</span></p>
+    </div>
+
+    <div class="historia-side">
+      <ol class="timeline">
+        {timeline.map((t, i) => (
+          <li class:list={["tl", { "tl-now": i === timeline.length - 1 }]}>
+            <span class="tl-year data">{t.year}</span>
+            <p>{t.text}</p>
+          </li>
+        ))}
+      </ol>
+      <div class="historia-photos">
+        <Picture src={fachada} alt="Fachada del taller Autorines Yacar en la Calle 63" formats={["avif", "webp"]} widths={[400, 700]} sizes="(min-width: 1024px) 24vw, 50vw" loading="lazy" />
+        <Picture src={interior} alt="Interior del taller con la pared de rines" formats={["avif", "webp"]} widths={[400, 700]} sizes="(min-width: 1024px) 24vw, 50vw" loading="lazy" />
+      </div>
+    </div>
+  </div>
+</section>

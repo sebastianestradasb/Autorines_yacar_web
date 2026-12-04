@@ -1,0 +1,170 @@
+/* Componentes del sitio de 8 páginas (mismos tokens, tipografías y esquinas rectas del DESIGN.md) */
+
+/* ---------- Hero de páginas internas ---------- */
+.hero--page { min-height: min(640px, calc(100svh - 72px)); }
+.hero--page .hero-bg { object-position: var(--pos, center); }
+.hero--page::before { background: rgba(15, 15, 16, .6); }
+@media (min-width: 960px) {
+  .hero--page { min-height: min(680px, calc(100vh - 88px)); }
+  .hero--page::before { background: rgba(15, 15, 16, .58); }
+  .hero--page .hero-copy { max-width: min(52%, 720px); }
+  .hero--page .hero-bg { object-position: var(--pos, center); }
+}
+
+/* ---------- Franja de llamado ---------- */
+.cta-actions { display: flex; flex-wrap: wrap; gap: 12px; }
+
+/* ---------- Tarjetas de servicios de Inicio ---------- */
+.svc-card-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 22px; }
+.svc-card-wa {
+  font-family: var(--font-display);
+  font-stretch: 112%;
+  font-weight: 600;
+  font-size: 12px;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-color: var(--yc-red);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 5px;
+}
+.svc-card-media { display: block; }
+
+/* ---------- Franja de cifras con 3 celdas ---------- */
+@media (min-width: 900px) { .trust-grid-3 { grid-template-columns: repeat(3, 1fr); } }
+.trust-grid-3 .trust-cell:nth-child(3) { grid-column: 1 / -1; }
+@media (min-width: 900px) { .trust-grid-3 .trust-cell:nth-child(3) { grid-column: auto; } }
+
+/* ---------- Datos clave ---------- */
+.facts { background: var(--yc-black); color: var(--yc-white); }
+.facts-grid { margin: 0 auto; display: grid; grid-template-columns: 1fr; }
+.fact { padding: 22px 0; border-bottom: 1px solid var(--yc-line-dark); }
+.fact:last-child { border-bottom: 0; }
+.fact dt { font-size: 11px; font-weight: 500; letter-spacing: .1em; text-transform: uppercase; color: var(--yc-steel); margin-bottom: 6px; }
+.fact dd { margin: 0; font-family: var(--font-label); font-weight: 600; font-size: clamp(18px, 1.8vw, 24px); }
+@media (min-width: 768px) {
+  .facts-grid { grid-template-columns: repeat(var(--n), 1fr); }
+  .fact { padding: 30px 28px; border-bottom: 0; border-right: 1px solid var(--yc-line-dark); }
+  .fact:first-child { padding-left: 0; }
+  .fact:last-child { border-right: 0; }
+}
+
+/* ---------- Qué es / cuándo ---------- */
+.info { padding-block: 96px; }
+.info-grid { display: grid; gap: 48px; }
+.info-copy .h2 { margin-bottom: 24px; max-width: 18ch; }
+.info-p { margin: 0 0 16px; font-size: 17px; line-height: 1.65; color: var(--yc-body); max-width: 60ch; }
+.info-side { background: var(--yc-white); border: 1px solid var(--yc-line); border-top: 4px solid var(--yc-red); padding: 28px 26px; align-self: start; }
+.info-list-title { margin: 0 0 16px; font-family: var(--font-display); font-stretch: 112%; font-weight: 700; font-size: 18px; text-transform: uppercase; letter-spacing: .02em; }
+.checklist { list-style: none; margin: 0; padding: 0; display: grid; }
+.checklist li { display: grid; grid-template-columns: 22px 1fr; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--yc-line); color: var(--yc-body); font-size: 15px; }
+.checklist li:last-child { border-bottom: 0; }
+.checklist svg { color: var(--yc-red); margin-top: 2px; }
+@media (min-width: 1024px) {
+  .info-grid { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 80px; }
+  .info-side { position: sticky; top: 120px; padding: 36px 34px; }
+}
+
+/* ---------- Franja destacada (variantes) ---------- */
+.acabados-text { margin: 0 0 24px; color: var(--yc-silver); font-size: 17px; line-height: 1.6; max-width: 52ch; }
+.acabados-noimg .acabados-copy { padding-block: 88px; }
+.acabados-red { background: var(--yc-red); }
+.acabados-red .eyebrow-dark, .acabados-red .acabados-text { color: var(--yc-white); }
+.acabados-red .acabados-tags li { border-color: rgba(255, 255, 255, .6); color: var(--yc-white); }
+
+/* ---------- Equipos y materiales ---------- */
+.chips { padding-block: 88px; background: var(--yc-white); border-block: 1px solid var(--yc-line); }
+.chips-grid { display: grid; gap: 32px; }
+.chips-lists { display: grid; gap: 28px; }
+.chips-label { margin: 0 0 12px; font-size: 12px; letter-spacing: .1em; text-transform: uppercase; color: var(--yc-slate); }
+.chip-row { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.chip-row li {
+  font-family: var(--font-display);
+  font-stretch: 112%;
+  font-weight: 600;
+  font-size: 13px;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  padding: 10px 16px;
+  border: 1px solid var(--yc-black);
+  background: var(--yc-bg);
+}
+.chip-row-alt li { background: var(--yc-black); color: var(--yc-white); }
+@media (min-width: 1024px) { .chips-grid { grid-template-columns: 5fr 7fr; gap: 64px; align-items: start; } }
+
+/* ---------- Cómo es el servicio (variante clara) ---------- */
+.porque-white { background: var(--yc-white); border-block: 1px solid var(--yc-line); }
+
+/* ---------- Formulario de cotización ---------- */
+.quote { background: var(--yc-black); color: var(--yc-white); padding-block: 96px; }
+.quote-grid { display: grid; gap: 48px; }
+.quote-head .h2 { color: var(--yc-white); margin-bottom: 18px; }
+.quote-head .lead { color: var(--yc-silver); }
+.quote-tips { list-style: none; margin: 28px 0 0; padding: 0; display: grid; gap: 10px; }
+.quote-tips li { position: relative; padding-left: 22px; color: var(--yc-silver); font-size: 15px; }
+.quote-tips li::before { content: ""; position: absolute; left: 0; top: 11px; width: 10px; height: 2px; background: var(--yc-red); }
+.quote-form { display: grid; grid-template-columns: 1fr; gap: 18px; background: var(--yc-white); color: var(--yc-black); padding: 28px 22px; border-top: 4px solid var(--yc-red); }
+.field { display: grid; gap: 6px; }
+.field label { font-family: var(--font-label); font-weight: 600; font-size: 12px; letter-spacing: .1em; text-transform: uppercase; color: var(--yc-black); }
+.field small { font-size: 12px; color: var(--yc-slate); }
+.field input, .field select, .field textarea {
+  width: 100%;
+  font: 500 16px/1.4 var(--font-body);
+  color: var(--yc-black);
+  background: var(--yc-bg);
+  border: 1px solid var(--yc-line);
+  border-radius: 0;
+  padding: 13px 14px;
+  appearance: none;
+}
+.field select { background-image: linear-gradient(45deg, transparent 50%, var(--yc-black) 50%), linear-gradient(135deg, var(--yc-black) 50%, transparent 50%); background-position: calc(100% - 20px) 50%, calc(100% - 14px) 50%; background-size: 6px 6px; background-repeat: no-repeat; padding-right: 40px; }
+.field input:focus, .field select:focus, .field textarea:focus { outline: 2px solid var(--yc-red); outline-offset: 0; border-color: var(--yc-red); background: var(--yc-white); }
+.field textarea { resize: vertical; min-height: 110px; }
+.quote-photos { margin: 0; font-size: 14px; color: var(--yc-body); background: var(--yc-bg); padding: 12px 14px; border-left: 3px solid var(--yc-red); }
+.quote-error { margin: 0; color: var(--yc-red-text); font-weight: 500; }
+.quote-ok { margin: 0; color: var(--yc-black); font-weight: 500; }
+.quote-form .btn { justify-self: start; }
+@media (min-width: 720px) {
+  .quote-form { grid-template-columns: 1fr 1fr; padding: 36px 34px; }
+  .field-full { grid-column: 1 / -1; }
+}
+@media (min-width: 1100px) { .quote-grid { grid-template-columns: 5fr 7fr; gap: 72px; align-items: start; } }
+
+/* ---------- Otros servicios ---------- */
+.others { padding-block: 96px; }
+.others-grid { list-style: none; margin: 0; padding: 0; display: grid; gap: 16px; }
+.other-card { display: grid; height: 100%; background: var(--yc-white); border: 1px solid var(--yc-line); color: inherit; text-decoration: none; transition: border-color .3s ease; }
+.other-card:hover { border-color: var(--yc-black); }
+.other-media { aspect-ratio: 16 / 10; overflow: hidden; background: var(--yc-graphite); }
+.other-media img { width: 100%; height: 100%; object-fit: cover; transition: transform .6s cubic-bezier(.2, .8, .2, 1); }
+.other-card:hover .other-media img { transform: scale(1.05); }
+.other-copy { display: grid; gap: 10px; padding: 22px 22px 24px; align-content: start; }
+.other-copy p { margin: 0; color: var(--yc-body); font-size: 15px; }
+.other-link { color: var(--yc-red-text); font-size: 13px; letter-spacing: .08em; text-transform: uppercase; }
+@media (min-width: 768px) { .others-grid { grid-template-columns: repeat(3, 1fr); } }
+
+/* ---------- Reseñas ---------- */
+.reviews { padding-block: 96px; background: var(--yc-white); border-top: 1px solid var(--yc-line); }
+.reviews-inner { display: grid; gap: 40px; align-items: center; }
+.reviews-inner .h2 { margin-bottom: 18px; }
+.reviews-card { background: var(--yc-black); color: var(--yc-white); padding: 36px 30px; display: grid; gap: 18px; justify-items: start; border-top: 4px solid var(--yc-red); }
+.reviews-stars { display: flex; gap: 4px; color: var(--yc-red); }
+.reviews-text { margin: 0; color: var(--yc-silver); font-size: 17px; max-width: 40ch; }
+@media (min-width: 1024px) { .reviews-inner { grid-template-columns: 1fr 1fr; gap: 80px; } }
+
+/* ---------- Videos ---------- */
+.videos { background: var(--yc-black); color: var(--yc-white); padding-block: 96px; }
+.videos .h2 { color: var(--yc-white); }
+.videos .lead { color: var(--yc-silver); }
+.videos-grid { list-style: none; margin: 0; padding: 0; display: grid; gap: 16px; }
+.video-card { background: var(--yc-graphite); border: 1px solid var(--yc-line-dark); }
+.video-card video { display: block; width: 100%; aspect-ratio: 4 / 5; object-fit: cover; background: var(--yc-graphite); }
+.video-copy { padding: 18px 20px 22px; }
+.video-copy p { margin: 8px 0 0; color: var(--yc-silver); font-size: 15px; }
+@media (min-width: 768px) { .videos-grid { grid-template-columns: repeat(2, 1fr); } }
+@media (min-width: 1280px) { .videos-grid { grid-template-columns: repeat(2, minmax(0, 520px)); } }
+
+/* ---------- Contacto ---------- */
+.contacto-actions { display: flex; flex-wrap: wrap; gap: 12px; }
+.contacto .btn-ghost-light { color: var(--yc-white); border-color: var(--yc-white); }

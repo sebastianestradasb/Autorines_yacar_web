@@ -1,0 +1,46 @@
+---
+// Hero de Inicio: foto del torno + cuadros del video que avanzan con el scroll
+import { getImage } from "astro:assets";
+import type { ImageMetadata } from "astro";
+import heroTorno from "../assets/hero-torno.jpg";
+import heroTornoMobile from "../assets/hero-torno-mobile.jpg";
+import WaIcon from "./WaIcon.astro";
+import { whatsappUrl } from "../data/site";
+
+const srcset = async (src: ImageMetadata, widths: number[], format: "avif" | "webp" | "jpg") =>
+  (await Promise.all(widths.map((w) => getImage({ src, width: w, format })))).map((img, i) => `${img.src} ${widths[i]}w`).join(", ");
+const heroMobile = {
+  avif: await srcset(heroTornoMobile, [600, 900, 1200], "avif"),
+  webp: await srcset(heroTornoMobile, [600, 900, 1200], "webp"),
+};
+const heroDesktop = {
+  avif: await srcset(heroTorno, [800, 1200, 1600, 2000], "avif"),
+  webp: await srcset(heroTorno, [800, 1200, 1600, 2000], "webp"),
+  fallback: (await getImage({ src: heroTorno, width: 1600, format: "jpg" })).src,
+};
+---
+
+<section class="hero" id="inicio" aria-labelledby="hero-title">
+  <picture>
+    <source media="(max-width: 767px)" type="image/avif" srcset={heroMobile.avif} sizes="100vw" />
+    <source media="(max-width: 767px)" type="image/webp" srcset={heroMobile.webp} sizes="100vw" />
+    <source type="image/avif" srcset={heroDesktop.avif} sizes="100vw" />
+    <source type="image/webp" srcset={heroDesktop.webp} sizes="100vw" />
+    <img src={heroDesktop.fallback} alt="" class="hero-bg" width="1600" height="905" loading="eager" fetchpriority="high" decoding="async" />
+  </picture>
+  <canvas class="hero-frames" aria-hidden="true" data-frames-desktop="/hero/d/f{n}.webp" data-frames-mobile="/hero/m/f{n}.webp" data-count="73"></canvas>
+  <div class="container hero-grid">
+    <div class="hero-copy">
+      <p class="eyebrow eyebrow-dark">Taller especializado en Bogotá · Desde 2003</p>
+      <h1 class="h1" id="hero-title">Expertos en restauración de rines</h1>
+      <p class="lead">
+        Reparamos, restauramos y personalizamos sus rines con maquinaria especializada y más de 20 años de experiencia.
+        Sus rines vuelven a verse y funcionar como deben, sin tener que comprar un juego nuevo.
+      </p>
+      <div class="hero-actions">
+        <a class="btn btn-primary" href={whatsappUrl()} target="_blank" rel="noopener"><WaIcon /> Cotizar por WhatsApp</a>
+        <a class="btn btn-ghost-light" href="#servicios">Ver servicios</a>
+      </div>
+    </div>
+  </div>
+</section>

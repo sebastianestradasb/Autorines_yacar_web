@@ -1,0 +1,59 @@
+---
+// Servicios de Inicio como tarjetas que se apilan al hacer scroll; cada una lleva a su página
+import { Picture } from "astro:assets";
+import { servicePages, serviceHref } from "../data/pages";
+import { whatsappUrl } from "../data/site";
+const total = String(servicePages.length).padStart(2, "0");
+---
+
+<section class="servicios" id="servicios" aria-labelledby="servicios-title">
+  <div class="container">
+    <div class="section-head">
+      <p class="eyebrow">Servicios</p>
+      <h2 class="h2" id="servicios-title">Todo lo que su rin necesita, en un solo taller</h2>
+      <p class="lead">Del golpe más leve a la fisura más complicada. Diagnosticamos cada rin y le decimos con claridad qué se puede hacer.</p>
+    </div>
+
+    <div class="svc-stack">
+      {servicePages.map((sv, i) => (
+        <article class:list={["svc-card", `svc-card-${sv.card.tone}`]} id={`svc-${sv.slug}`} style={`--i: ${i}`}>
+          <div class="svc-card-copy">
+            <p class="svc-card-num data">
+              {String(i + 1).padStart(2, "0")}<span> / {total}</span>
+              {sv.card.tone === "featured" && <span class="svc-card-flag">Servicio principal</span>}
+            </p>
+            <h3 class="svc-card-title">{sv.name}</h3>
+            <p class="svc-text">{sv.card.text}</p>
+            <dl class="svc-specs">
+              {sv.facts.slice(0, 2).map((f) => (
+                <div>
+                  <dt class="data">{f.label}</dt>
+                  <dd class="data">{f.value}</dd>
+                </div>
+              ))}
+            </dl>
+            <div class="svc-card-actions">
+              <a class="btn btn-primary svc-cta" href={serviceHref(sv.slug)}>{sv.card.cta}</a>
+              <a class="svc-card-wa" href={whatsappUrl(sv.wa)} target="_blank" rel="noopener">Cotizar por WhatsApp</a>
+            </div>
+          </div>
+          <a class="svc-card-media" href={serviceHref(sv.slug)} tabindex="-1" aria-hidden="true">
+            <Picture src={sv.card.image} alt="" formats={["avif", "webp"]} widths={[480, 800, 1200]} sizes="(min-width: 1024px) 50vw, 100vw" loading="lazy" class="svc-card-img" />
+            <span class="svc-card-corner data">{sv.name}</span>
+          </a>
+        </article>
+      ))}
+
+      <article class="svc-card svc-card-red" style={`--i: ${servicePages.length}`}>
+        <div class="svc-card-copy">
+          <p class="svc-card-num data">¿Duda?</p>
+          <h3 class="svc-card-title">¿No sabe qué necesita su rin?</h3>
+          <p class="svc-text">Envíenos una foto por WhatsApp. Lo revisamos y le decimos qué se puede hacer.</p>
+          <a class="btn btn-white svc-cta" href={whatsappUrl("Hola, no sé qué necesita mi rin. Les envío una foto.")} target="_blank" rel="noopener">Enviar foto</a>
+        </div>
+      </article>
+    </div>
+
+    <p class="svc-note">No trabajamos rines de moto.</p>
+  </div>
+</section>

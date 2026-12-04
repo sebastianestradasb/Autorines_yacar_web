@@ -1,0 +1,31 @@
+---
+// Lista de ventajas con el título fijo a la izquierda (Por qué elegirnos, Cómo es el servicio, etc.)
+interface Props {
+  eyebrow?: string;
+  title: string;
+  lead?: string;
+  items: { title: string; text: string }[];
+  id?: string;
+  tone?: "light" | "white";
+}
+const { eyebrow, title, lead, items, id, tone = "light" } = Astro.props;
+const titleId = `${id || "reasons"}-title`;
+---
+
+<section class:list={["porque", { "porque-white": tone === "white" }]} id={id} aria-labelledby={titleId}>
+  <div class="container porque-grid">
+    <div class="section-head porque-head">
+      {eyebrow && <p class="eyebrow">{eyebrow}</p>}
+      <h2 class="h2" id={titleId}>{title}</h2>
+      {lead && <p class="lead">{lead}</p>}
+    </div>
+    <ul class="reasons">
+      {items.map((r) => (
+        <li class="reason">
+          <h3 class="h3">{r.title}</h3>
+          <p>{r.text}</p>
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>

@@ -1,6 +1,8 @@
 ---
 import "../styles/global.css";
-import { site } from "../data/site";
+import "../styles/sections.css";
+import "../styles/pages.css";
+import { site, hours } from "../data/site";
 
 interface Props {
   title?: string;
@@ -10,6 +12,30 @@ interface Props {
 const { title = site.title, description = site.description } = Astro.props;
 const canonical = new URL(Astro.url.pathname, Astro.site);
 const ogImage = new URL("/logo-yacar.png", Astro.site);
+
+// Datos estructurados del negocio (AutoRepair / LocalBusiness) para Google
+const schema = {
+  "@context": "https://schema.org",
+  "@type": "AutoRepair",
+  name: site.legalName,
+  url: new URL("/", Astro.site).href,
+  image: ogImage.href,
+  telephone: site.whatsappDisplay.replace(/\s/g, ""),
+  priceRange: "$$",
+  foundingDate: "2003",
+  address: {
+    "@type": "PostalAddress",
+    streetAddress: "Calle 63 #26-28",
+    addressLocality: "Bogotá",
+    addressCountry: "CO",
+  },
+  openingHoursSpecification: [
+    { "@type": "OpeningHoursSpecification", dayOfWeek: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"], opens: "08:00", closes: "18:00" },
+    { "@type": "OpeningHoursSpecification", dayOfWeek: "Saturday", opens: "08:00", closes: "17:00" },
+  ],
+  sameAs: Object.values(site.social),
+};
+void hours;
 ---
 
 <!doctype html>
@@ -24,10 +50,11 @@ const ogImage = new URL("/logo-yacar.png", Astro.site);
 
     <meta property="og:type" content="website" />
     <meta property="og:locale" content="es_CO" />
-    <meta property="og:title" content={site.ogTitle} />
-    <meta property="og:description" content={site.ogDescription} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
     <meta property="og:image" content={ogImage} />
+    <script type="application/ld+json" set:html={JSON.stringify(schema)} />
 
     <script is:inline>
       // Activa las animaciones solo si el visitante no pidió reducir el movimiento.

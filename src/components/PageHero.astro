@@ -1,0 +1,39 @@
+---
+// Hero de las páginas internas: misma estética del de Inicio (foto oscura, texto claro, entrada animada)
+import { Picture } from "astro:assets";
+import type { ImageMetadata } from "astro";
+import WaIcon from "./WaIcon.astro";
+
+interface Props {
+  label?: string;
+  title: string;
+  text: string;
+  image: ImageMetadata;
+  imageAlt?: string;
+  position?: string; // object-position de la foto
+  primary?: { label: string; href: string; external?: boolean };
+  secondary?: { label: string; href: string };
+}
+const { label, title, text, image, imageAlt = "", position = "center", primary, secondary } = Astro.props;
+---
+
+<section class="hero hero--page" aria-labelledby="hero-title" style={`--pos: ${position}`}>
+  <Picture src={image} alt={imageAlt} formats={["avif", "webp"]} widths={[800, 1200, 1600, 2000]} sizes="100vw" loading="eager" fetchpriority="high" class="hero-bg" />
+  <div class="container hero-grid">
+    <div class="hero-copy">
+      {label && <p class="eyebrow eyebrow-dark">{label}</p>}
+      <h1 class="h1" id="hero-title">{title}</h1>
+      <p class="lead">{text}</p>
+      {(primary || secondary) && (
+        <div class="hero-actions">
+          {primary && (
+            <a class="btn btn-primary" href={primary.href} target={primary.external ? "_blank" : undefined} rel={primary.external ? "noopener" : undefined}>
+              {primary.external && <WaIcon />} {primary.label}
+            </a>
+          )}
+          {secondary && <a class="btn btn-ghost-light" href={secondary.href}>{secondary.label}</a>}
+        </div>
+      )}
+    </div>
+  </div>
+</section>

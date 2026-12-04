@@ -1,0 +1,40 @@
+---
+// Franja de llamado a la acción antes del pie de página (copy 1.3), con la foto del rin diamantado
+import { Picture } from "astro:assets";
+import rinDiamantado from "../assets/ia/rin-diamantado.jpg";
+import { whatsappUrl } from "../data/site";
+
+type Btn = { label: string; href: string; external?: boolean; variant?: "primary" | "ghost" };
+interface Props {
+  title?: string;
+  text?: string;
+  message?: string;
+  buttons?: Btn[];
+}
+const {
+  title = "¿Sus rines tienen golpes, fisuras o rayones?",
+  text = "Envíenos una foto por WhatsApp y le decimos qué se puede hacer y cuánto cuesta.",
+  message,
+  buttons = [{ label: "Cotizar por WhatsApp", href: whatsappUrl(message), external: true }],
+} = Astro.props;
+---
+
+<section class="cta-banner" aria-labelledby="cta-title">
+  <Picture src={rinDiamantado} alt="" formats={["avif", "webp"]} widths={[800, 1200, 1600, 2000]} sizes="100vw" loading="lazy" class="cta-bg" />
+  <div class="container cta-copy">
+    <h2 class="h2" id="cta-title">{title}</h2>
+    <p class="lead">{text}</p>
+    <div class="cta-actions">
+      {buttons.map((b) => (
+        <a
+          class:list={["btn", b.variant === "ghost" ? "btn-ghost-light" : "btn-primary"]}
+          href={b.href}
+          target={b.external ? "_blank" : undefined}
+          rel={b.external ? "noopener" : undefined}
+        >
+          {b.label}
+        </a>
+      ))}
+    </div>
+  </div>
+</section>

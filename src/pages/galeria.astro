@@ -1,0 +1,45 @@
+---
+// Página 7 · Galería: comparador antes/después, trabajos agrupados por servicio con filtros y videos del taller
+import Site from "../layouts/Site.astro";
+import PageHero from "../components/PageHero.astro";
+import Galeria from "../components/Galeria.astro";
+import VideoGallery from "../components/VideoGallery.astro";
+import CtaBand from "../components/CtaBand.astro";
+import heroGaleria from "../assets/ia/rines-acabados.jpg";
+import { whatsappUrl } from "../data/site";
+
+const wa = "Hola, vi sus trabajos en la galería y quiero cotizar mis rines.";
+---
+
+<Site
+  title="Galería de Rines Restaurados en Bogotá | Autorines Yacar"
+  description="Vea antes y después de rines restaurados, diamantados, pintados y reparados en Autorines Yacar, Bogotá. Trabajos reales de nuestro taller."
+  wa={wa}
+  ctaBand={false}
+>
+  <PageHero
+    label="Galería"
+    title="El antes y el después habla por nosotros"
+    text="Golpes, fisuras, pintura gastada y diseños a la medida. Estos son trabajos reales de nuestro taller en Bogotá."
+    image={heroGaleria}
+    position="center 65%"
+    primary={{ label: "Cotizar por WhatsApp", href: whatsappUrl(wa), external: true }}
+    secondary={{ label: "Ver trabajos", href: "#trabajos" }}
+  />
+
+  <Galeria
+    eyebrow="Trabajos reales"
+    title="Deslice para comparar"
+    lead="Mueva la línea roja para ver el antes y el después. Debajo, todos los trabajos por tipo de servicio."
+    grouped
+    cta={null}
+  />
+
+  <VideoGallery />
+
+  <CtaBand
+    title="¿Quiere un resultado así?"
+    text="Envíenos una foto de su rin por WhatsApp y le decimos qué se puede hacer."
+    buttons={[{ label: "Cotizar por WhatsApp", href: whatsappUrl(wa), external: true }]}
+  />
+</Site>

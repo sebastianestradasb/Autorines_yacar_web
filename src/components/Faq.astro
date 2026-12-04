@@ -1,0 +1,36 @@
+---
+import type { Faq } from "../data/pages";
+interface Props {
+  items: Faq[];
+  eyebrow?: string;
+  title?: string;
+  lead?: string;
+}
+const {
+  items,
+  eyebrow = "Preguntas frecuentes",
+  title = "Lo que más nos preguntan",
+  lead = "¿Tiene otra duda? Escríbanos y le respondemos por WhatsApp.",
+} = Astro.props;
+---
+
+<section class="faq" id="preguntas" aria-labelledby="faq-title">
+  <div class="container faq-grid">
+    <div class="faq-head">
+      <p class="eyebrow">{eyebrow}</p>
+      <h2 class="h2" id="faq-title">{title}</h2>
+      <p class="lead">{lead}</p>
+    </div>
+    <div class="faq-list">
+      {items.map((f, i) => (
+        <details class="faq-item" open={i === 0}>
+          <summary>
+            <span>{f.q}</span>
+            <span class="faq-icon" aria-hidden="true"></span>
+          </summary>
+          <div class="faq-answer"><p>{f.a}</p></div>
+        </details>
+      ))}
+    </div>
+  </div>
+</section>

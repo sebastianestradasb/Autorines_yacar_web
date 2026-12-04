@@ -1,0 +1,30 @@
+---
+// Equipos y materiales como etiquetas
+interface Props {
+  title: string;
+  items: string[];
+  materials?: string[];
+}
+const { title, items, materials = [] } = Astro.props;
+---
+
+<section class="chips" aria-labelledby="chips-title">
+  <div class="container chips-grid">
+    <div>
+      <p class="eyebrow">Taller</p>
+      <h2 class="h2" id="chips-title">{title}</h2>
+    </div>
+    <div class="chips-lists">
+      <div>
+        {materials.length > 0 && <p class="chips-label data">Equipos</p>}
+        <ul class="chip-row">{items.map((t) => <li>{t}</li>)}</ul>
+      </div>
+      {materials.length > 0 && (
+        <div>
+          <p class="chips-label data">Materiales</p>
+          <ul class="chip-row chip-row-alt">{materials.map((t) => <li>{t}</li>)}</ul>
+        </div>
+      )}
+    </div>
+  </div>
+</section>

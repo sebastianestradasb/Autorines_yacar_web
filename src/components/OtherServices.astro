@@ -1,0 +1,32 @@
+---
+// Tarjetas de los otros servicios, al final de cada página de servicio
+import { Picture } from "astro:assets";
+import { servicePages, serviceHref } from "../data/pages";
+const { current } = Astro.props as { current: string };
+const others = servicePages.filter((s) => s.slug !== current);
+---
+
+<section class="others" aria-labelledby="others-title">
+  <div class="container">
+    <div class="section-head">
+      <p class="eyebrow">Otros servicios</p>
+      <h2 class="h2" id="others-title">También le podemos ayudar con</h2>
+    </div>
+    <ul class="others-grid">
+      {others.map((s) => (
+        <li>
+          <a class="other-card" href={serviceHref(s.slug)}>
+            <div class="other-media">
+              <Picture src={s.card.image} alt="" formats={["avif", "webp"]} widths={[400, 700]} sizes="(min-width: 1024px) 30vw, 100vw" loading="lazy" />
+            </div>
+            <div class="other-copy">
+              <h3 class="h3">{s.name}</h3>
+              <p>{s.card.text}</p>
+              <span class="other-link data">{s.card.cta} <span aria-hidden="true">→</span></span>
+            </div>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>

@@ -1,0 +1,22 @@
+---
+import { brands } from "../data/content";
+---
+
+<section class="marcas" aria-labelledby="marcas-title">
+  <div class="container marcas-inner">
+    <h2 class="h3" id="marcas-title">Rines de gama media y alta</h2>
+    <ul class="visually-hidden">{brands.map((b) => <li>{b}</li>)}</ul>
+    <p class="marcas-more">y muchas más marcas de carros y camionetas.</p>
+  </div>
+  <div class="marquee" aria-hidden="true">
+    <div class="marquee-track">
+      {[0, 1].map(() => (
+        <div class="marquee-half">
+          {[...brands, ...brands, ...brands].map((b) => (
+            <span class="marquee-item">{b}<span class="marquee-dot"></span></span>
+          ))}
+        </div>
+      ))}
+    </div>
+  </div>
+</section>

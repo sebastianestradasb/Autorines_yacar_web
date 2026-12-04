@@ -118,9 +118,9 @@ export const reasons = [
   { title: "Rines de préstamo", text: "Tenemos más de 200 rines con llanta listos para prestarle. Usted sigue usando su vehículo mientras restauramos los suyos." },
   { title: "Servicio a domicilio", text: "Tres vehículos recogen y entregan sus rines en Bogotá y alrededores. Usted no tiene que desplazarse." },
   { title: "Maquinaria especializada", text: "Rectificadora hidráulica, soldadura TIG de alta frecuencia, dos tornos CNC, limpieza abrasiva y láser, cabinas selladas y hornos de curado." },
-  { title: "Garantía real", text: "Trabajamos con productos de calidad y respaldamos nuestros procesos con 1 año de garantía." },
-  { title: "El color exacto", text: "Nuestro colorista tiene más de 20 años de experiencia ajustando tonos para lograr la mayor fidelidad posible al color original." },
-  { title: "Rapidez sin descuidar la calidad", text: "La mayoría de restauraciones se entregan en 2 días." },
+  { title: "Garantía", text: "Respaldamos nuestros procesos con 1 año de garantía." },
+  { title: "El color exacto", text: "Nuestro colorista tiene más de 20 años de experiencia ajustando tonos para acercarse lo más posible al color original." },
+  { title: "Rapidez", text: "La mayoría de restauraciones se entregan en 2 días." },
 ];
 
 export const steps = [
@@ -148,7 +148,7 @@ export type GalleryCategory = "restauracion" | "diamantado" | "pintura" | "calip
 export const galleryFilters: { id: GalleryCategory | "todos"; label: string }[] = [
   { id: "todos", label: "Todos" },
   { id: "restauracion", label: "Restauración" },
-  { id: "diamantado", label: "Diamantado" },
+  { id: "diamantado", label: "Diamantado y bitono" },
   { id: "pintura", label: "Pintura y personalización" },
   { id: "calipers", label: "Calipers" },
 ];

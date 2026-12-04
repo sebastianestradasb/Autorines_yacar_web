@@ -1,0 +1,28 @@
+---
+// Videos cortos del taller (Galería · copy 8.5). Se reproducen en silencio solo cuando están en pantalla.
+const videos = [
+  { src: "/video/torno-cnc.mp4", title: "Torno CNC", text: "Diamantado de un rin en el torno CNC." },
+  { src: "/video/cabina-pintura.mp4", title: "Cabina de pintura", text: "Aplicación de pintura en cabina sellada." },
+];
+---
+
+<section class="videos" aria-labelledby="videos-title">
+  <div class="container">
+    <div class="section-head">
+      <p class="eyebrow eyebrow-dark">Videos</p>
+      <h2 class="h2" id="videos-title">Mire cómo trabajamos</h2>
+      <p class="lead">Los tornos CNC y los equipos del taller en acción.</p>
+    </div>
+    <ul class="videos-grid">
+      {videos.map((v) => (
+        <li class="video-card">
+          <video src={v.src} muted loop playsinline preload="none" aria-label={v.text} data-autoplay></video>
+          <div class="video-copy">
+            <h3 class="h3">{v.title}</h3>
+            <p>{v.text}</p>
+          </div>
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>

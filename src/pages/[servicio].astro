@@ -1,0 +1,90 @@
+---
+// Páginas 2 a 5 · Servicios. Una sola plantilla genera las 4 páginas con su propio contenido.
+import Site from "../layouts/Site.astro";
+import PageHero from "../components/PageHero.astro";
+import KeyFacts from "../components/KeyFacts.astro";
+import InfoSplit from "../components/InfoSplit.astro";
+import Proceso from "../components/Proceso.astro";
+import FeatureBand from "../components/FeatureBand.astro";
+import ChipList from "../components/ChipList.astro";
+import Reasons from "../components/Reasons.astro";
+import Galeria from "../components/Galeria.astro";
+import Faq from "../components/Faq.astro";
+import CtaBand from "../components/CtaBand.astro";
+import QuoteForm from "../components/QuoteForm.astro";
+import OtherServices from "../components/OtherServices.astro";
+import rinesAcabados from "../assets/ia/rines-acabados.jpg";
+import { servicePages, type ServicePage } from "../data/pages";
+import { whatsappUrl } from "../data/site";
+
+export function getStaticPaths() {
+  return servicePages.map((page) => ({ params: { servicio: page.slug }, props: { page } }));
+}
+
+const { page } = Astro.props as { page: ServicePage };
+const wa = whatsappUrl(page.wa);
+const isRestauracion = page.slug === "restauracion-de-rines";
+const showForm = page.slug !== "alineacion-y-balanceo";
+---
+
+<Site title={page.seo.title} description={page.seo.description} wa={page.wa} ctaBand={false}>
+  <PageHero
+    label={page.hero.label}
+    title={page.hero.h1}
+    text={page.hero.text}
+    image={page.hero.image}
+    imageAlt={page.hero.imageAlt}
+    position={isRestauracion ? "right center" : "center"}
+    primary={{ label: page.hero.primary, href: wa, external: true }}
+    secondary={page.hero.secondary}
+  />
+
+  <KeyFacts facts={page.facts} />
+
+  <InfoSplit title={page.whatIs.title} paragraphs={page.whatIs.paragraphs} listTitle={page.when.title} items={page.when.items} />
+
+  <Proceso eyebrow={page.steps.eyebrow} lines={page.steps.lines} steps={page.steps.items} close={page.steps.close} />
+
+  {page.extras?.map((ex, i) => (
+    <FeatureBand
+      id={i === 0 && isRestauracion ? "acabados" : `extra-${i}`}
+      eyebrow={ex.eyebrow}
+      title={ex.title}
+      text={ex.text}
+      tone={i === 0 && isRestauracion ? "dark" : "red"}
+      image={i === 0 && isRestauracion ? rinesAcabados : undefined}
+      imageAlt="Cuatro rines con acabados distintos: negro con caras diamantadas, negro mate bitono, gris con filo rojo y blanco con radios negros"
+      tags={i === 0 && isRestauracion ? ["Colores", "Bitono", "Diamantado de fábrica", "Diseños a la medida"] : undefined}
+      cta={ex.cta ? (ex.ctaMessage ? { label: ex.cta, href: whatsappUrl(ex.ctaMessage), external: true } : { label: ex.cta, href: "/galeria" }) : undefined}
+    />
+  ))}
+
+  {page.tech && (
+    <Reasons id="tecnologia" eyebrow="Maquinaria" title="La tecnología que lo hace posible" items={page.tech} tone="white" />
+  )}
+
+  {page.equipment && <ChipList title={page.equipment.title} items={page.equipment.items} materials={page.equipment.materials} />}
+
+  <Reasons id="servicio" eyebrow="Para usted" title="Cómo es el servicio para usted" items={page.experience} />
+
+  {page.gallery && (
+    <Galeria
+      eyebrow="Antes y después"
+      title={page.gallery.title}
+      lead=""
+      categories={page.gallery.categories}
+      limit={8}
+      showFilters={false}
+      showComparador={page.slug !== "pintura-de-calipers"}
+      cta={{ title: "Vea todos los trabajos del taller", label: "Ver toda la galería", href: "/galeria" }}
+    />
+  )}
+
+  <Faq items={page.faqs} lead="¿Tiene otra duda? Escríbanos por WhatsApp y le respondemos." />
+
+  <CtaBand title={page.closing.title} text={page.closing.text} buttons={[{ label: page.closing.cta, href: wa, external: true }]} />
+
+  {showForm && <QuoteForm service={page.name} />}
+
+  <OtherServices current={page.slug} />
+</Site>

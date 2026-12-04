@@ -1,0 +1,93 @@
+---
+// Formulario de cotización (copy 1.4). Al enviar, abre WhatsApp con los datos ya escritos.
+// Las fotos no se pueden adjuntar por enlace de WhatsApp: el formulario pide enviarlas en el chat.
+import { servicePages } from "../data/pages";
+import { site } from "../data/site";
+interface Props {
+  service?: string; // servicio preseleccionado
+}
+const { service } = Astro.props;
+const options = [...servicePages.map((s) => s.name), "No estoy seguro"];
+---
+
+<section class="quote" id="cotizar" aria-labelledby="quote-title">
+  <div class="container quote-grid">
+    <div class="quote-head">
+      <p class="eyebrow eyebrow-dark">Cotización</p>
+      <h2 class="h2" id="quote-title">Cuéntenos de su rin</h2>
+      <p class="lead">Llene los datos y le llegan directo a nuestro WhatsApp.</p>
+      <ul class="quote-tips">
+        <li>Le respondemos en horario de atención.</li>
+        <li>Al abrir WhatsApp, adjunte de 2 a 4 fotos: una del rin completo y otra del daño de cerca.</li>
+        <li>Evite que se vea la placa del vehículo.</li>
+      </ul>
+    </div>
+
+    <form class="quote-form" data-quote-form data-number={site.whatsappNumber} novalidate>
+      <div class="field">
+        <label for="q-name">Nombre</label>
+        <input id="q-name" name="nombre" type="text" placeholder="Su nombre" autocomplete="name" required />
+      </div>
+      <div class="field">
+        <label for="q-phone">WhatsApp</label>
+        <input id="q-phone" name="whatsapp" type="tel" placeholder="Su número de WhatsApp" autocomplete="tel" inputmode="tel" required />
+        <small>Ej. 311 000 0000</small>
+      </div>
+      <div class="field field-full">
+        <label for="q-service">¿Qué necesita?</label>
+        <select id="q-service" name="servicio" required>
+          {options.map((o) => <option value={o} selected={o === service}>{o}</option>)}
+        </select>
+      </div>
+      <div class="field">
+        <label for="q-car">Vehículo</label>
+        <input id="q-car" name="vehiculo" type="text" placeholder="Marca y modelo del vehículo" />
+        <small>Ej. Mazda 3 2019</small>
+      </div>
+      <div class="field">
+        <label for="q-size">Medida del rin (opcional)</label>
+        <input id="q-size" name="medida" type="text" placeholder='Ej. 16"' />
+      </div>
+      <div class="field field-full">
+        <label for="q-desc">¿Qué le pasó al rin?</label>
+        <textarea id="q-desc" name="descripcion" rows="4" placeholder="Golpe, fisura, pintura gastada, quiere cambiar el color…"></textarea>
+      </div>
+      <p class="field-full quote-photos">
+        <strong>Fotos:</strong> al enviar se abre WhatsApp con sus datos. Allí adjunte de 2 a 4 fotos del rin.
+      </p>
+      <p class="field-full quote-error" role="alert" hidden>Escriba su nombre y su número de WhatsApp para poder responderle.</p>
+      <button class="btn btn-primary field-full" type="submit">Enviar por WhatsApp</button>
+      <p class="field-full quote-ok" role="status" hidden>Recibimos su solicitud. Le respondemos por WhatsApp en horario de atención.</p>
+    </form>
+  </div>
+</section>
+
+<script>
+  document.querySelectorAll<HTMLFormElement>("[data-quote-form]").forEach((form) => {
+    const error = form.querySelector<HTMLElement>(".quote-error")!;
+    const ok = form.querySelector<HTMLElement>(".quote-ok")!;
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const data = new FormData(form);
+      const get = (k: string) => String(data.get(k) || "").trim();
+      if (!get("nombre") || !get("whatsapp")) {
+        error.hidden = false;
+        return;
+      }
+      error.hidden = true;
+      const lines = [
+        "Hola, quiero cotizar en Autorines Yacar.",
+        `Nombre: ${get("nombre")}`,
+        `WhatsApp: ${get("whatsapp")}`,
+        `Servicio: ${get("servicio")}`,
+        get("vehiculo") && `Vehículo: ${get("vehiculo")}`,
+        get("medida") && `Medida del rin: ${get("medida")}`,
+        get("descripcion") && `¿Qué le pasó al rin?: ${get("descripcion")}`,
+        "Les envío las fotos del rin por este chat.",
+      ].filter(Boolean);
+      const url = `https://wa.me/${form.dataset.number}?text=${encodeURIComponent(lines.join("\n"))}`;
+      window.open(url, "_blank", "noopener");
+      ok.hidden = false;
+    });
+  });
+</script>

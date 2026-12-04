@@ -1,0 +1,40 @@
+---
+// Maquinaria con el video del torno CNC (se reproduce solo cuando está en pantalla)
+import { Picture, getImage } from "astro:assets";
+import cnc from "../assets/fotos/maquina-cnc.jpg";
+import abrasiva from "../assets/fotos/maquina-abrasiva.jpg";
+import cabina from "../assets/fotos/maquina-cabina.jpg";
+import type { Feature } from "../data/pages";
+
+interface Props {
+  items: Feature[];
+  eyebrow?: string;
+  title?: string;
+}
+const { items, eyebrow = "Maquinaria", title = "La tecnología detrás de cada acabado" } = Astro.props;
+const poster = await getImage({ src: cnc, width: 900, format: "webp" });
+---
+
+<section class="maquinaria" id="maquinaria" aria-labelledby="maq-title">
+  <div class="container maq-grid">
+    <div class="maq-media">
+      <video class="maq-video" src="/video/torno-cnc.mp4" poster={poster.src} muted loop playsinline preload="none" aria-label="Torno CNC de Autorines Yacar diamantando un rin" data-autoplay></video>
+      <div class="maq-thumbs">
+        <Picture src={abrasiva} alt="Rin dentro de la máquina de preparación abrasiva" formats={["avif", "webp"]} widths={[320, 560]} sizes="(min-width: 1024px) 22vw, 50vw" loading="lazy" />
+        <Picture src={cabina} alt="Rin recién pintado dentro de la cabina sellada" formats={["avif", "webp"]} widths={[320, 560]} sizes="(min-width: 1024px) 22vw, 50vw" loading="lazy" />
+      </div>
+    </div>
+    <div class="maq-copy">
+      <p class="eyebrow">{eyebrow}</p>
+      <h2 class="h2" id="maq-title">{title}</h2>
+      <ul class="machines">
+        {items.map((m) => (
+          <li>
+            <h3 class="h3">{m.title}</h3>
+            <p>{m.text}</p>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </div>
+</section>

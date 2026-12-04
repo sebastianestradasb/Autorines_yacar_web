@@ -1,6 +1,12 @@
 ---
 import { nav, whatsappUrl } from "../data/site";
 
+// Página actual, para marcar el enlace activo (Servicios queda activo en cualquier página de servicio)
+const path = Astro.url.pathname.replace(/\/$/, "") || "/";
+const isActive = (item: { href: string; children?: { href: string }[] }) =>
+  item.children ? item.children.some((c) => c.href === path) : item.href === path;
+const { waMessage } = Astro.props as { waMessage?: string };
+
 // Rueda de fondo del menú móvil: 10 radios torcidos y anillo de labrado
 const C = 200;
 const p = (deg: number, r: number) => {
@@ -17,7 +23,7 @@ const tread = Array.from({ length: 48 }, (_, i) => i * 7.5).map(
 
 <header class="header" data-header>
   <div class="container header-inner">
-    <a href="#inicio" class="logo" aria-label="Autorines Yacar, ir al inicio">
+    <a href="/" class="logo" aria-label="Autorines Yacar, ir al inicio">
       <img src="/logo-yacar-invertido.png" alt="Autorines Yacar S.A.S" width="91" height="64" />
     </a>
 
@@ -35,20 +41,30 @@ const tread = Array.from({ length: 48 }, (_, i) => i * 7.5).map(
           <circle cx="200" cy="200" r="16" class="nw-cap" />
         </svg>
       </div>
-      <ul>
+      <ul class="nav-list">
         {nav.map((item, i) => (
-          <li style={`--i: ${i}`}>
-            <a class="nav-link" href={item.href}>
+          <li style={`--i: ${i}`} class:list={["nav-item", { "has-sub": item.children }]}>
+            <a class="nav-link" href={item.href} aria-current={isActive(item) ? "page" : undefined}>
               <span class="nav-num" aria-hidden="true">{String(i + 1).padStart(2, "0")}</span>
               {item.label}
+              {item.children && (
+                <svg class="nav-caret" viewBox="0 0 12 12" width="10" height="10" aria-hidden="true"><path d="M2 4l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6" /></svg>
+              )}
             </a>
+            {item.children && (
+              <ul class="subnav" aria-label="Servicios">
+                {item.children.map((c) => (
+                  <li><a class="subnav-link" href={c.href} aria-current={c.href === path ? "page" : undefined}>{c.label}</a></li>
+                ))}
+              </ul>
+            )}
           </li>
         ))}
       </ul>
-      <a class="btn btn-primary nav-cta" href={whatsappUrl()} target="_blank" rel="noopener">Cotizar por WhatsApp</a>
+      <a class="btn btn-primary nav-cta" href={whatsappUrl(waMessage)} target="_blank" rel="noopener">Cotizar por WhatsApp</a>
     </nav>
 
-    <a class="btn btn-primary header-cta" href={whatsappUrl()} target="_blank" rel="noopener">
+    <a class="btn btn-primary header-cta" href={whatsappUrl(waMessage)} target="_blank" rel="noopener">
       Cotizar por WhatsApp
     </a>
 
@@ -102,7 +118,22 @@ const tread = Array.from({ length: 48 }, (_, i) => i * 7.5).map(
     padding-block: 6px;
     border-bottom: 2px solid transparent;
   }
-  .nav-link:hover, .nav-link[aria-current="true"] { border-bottom-color: var(--yc-red); }
+  .nav-link:hover, .nav-link[aria-current="page"] { border-bottom-color: var(--yc-red); }
+  .nav-caret { margin-left: 6px; transition: transform .2s ease; }
+
+  /* Submenú de servicios */
+  .subnav { list-style: none; margin: 0; padding: 0; }
+  .subnav-link {
+    display: block;
+    color: var(--yc-silver);
+    text-decoration: none;
+    font-family: var(--font-display);
+    font-stretch: 112%;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: .06em;
+  }
+  .subnav-link:hover, .subnav-link[aria-current="page"] { color: var(--yc-white); }
 
   .header-cta { display: none; white-space: nowrap; padding: 10px 16px; font-size: 11px; letter-spacing: .08em; }
   @media (min-width: 1024px) and (max-width: 1199px) {
@@ -226,7 +257,13 @@ const tread = Array.from({ length: 48 }, (_, i) => i * 7.5).map(
     color: var(--yc-red);
     min-width: 2ch;
   }
-  .nav li .nav-link[aria-current="true"] { color: var(--yc-red); }
+  .nav li .nav-link[aria-current="page"] { color: var(--yc-red); }
+  .nav-item .nav-caret { display: none; }
+  /* Móvil: los 4 servicios quedan listados debajo de "Servicios" */
+  .nav .subnav { display: grid; gap: 2px; padding: 0 0 14px 34px; margin-top: -6px; }
+  .nav .subnav li { border: 0; opacity: 1; transform: none; }
+  .nav .subnav-link { font-size: 13px; padding: 6px 0; }
+  .nav .subnav-link[aria-current="page"] { color: var(--yc-red); }
   .nav-cta {
     width: 100%;
     margin-top: 24px;
@@ -252,8 +289,40 @@ const tread = Array.from({ length: 48 }, (_, i) => i * 7.5).map(
     .nav ul { display: flex; gap: 28px; }
     .nav li { border: 0; }
     .nav li .nav-link { display: inline; padding: 6px 0; font-stretch: 112%; font-style: normal; font-weight: 600; font-size: 13px; letter-spacing: .08em; line-height: 1.6; border-bottom: 2px solid transparent; }
-    .nav li .nav-link[aria-current="true"] { color: var(--yc-white); }
-    .nav li .nav-link:hover, .nav li .nav-link[aria-current="true"] { border-bottom-color: var(--yc-red); box-shadow: none; padding-left: 0; }
+    .nav li .nav-link[aria-current="page"] { color: var(--yc-white); }
+    .nav li .nav-link:hover, .nav li .nav-link[aria-current="page"] { border-bottom-color: var(--yc-red); box-shadow: none; padding-left: 0; }
+    .nav-item .nav-caret { display: inline; }
+
+    /* Escritorio: desplegable de servicios al pasar el mouse o con el teclado */
+    .nav-item.has-sub { position: relative; }
+    .nav .subnav {
+      position: absolute;
+      top: calc(100% + 18px);
+      left: -20px;
+      min-width: 0;
+      width: max-content;
+      padding: 10px 0;
+      margin: 0;
+      background: var(--yc-black);
+      border: 1px solid var(--yc-line-dark);
+      border-top: 2px solid var(--yc-red);
+      opacity: 0;
+      visibility: hidden;
+      transform: translateY(8px);
+      transition: opacity .2s ease, transform .2s ease, visibility 0s linear .2s;
+    }
+    .nav .subnav::before { content: ""; position: absolute; left: 0; right: 0; top: -20px; height: 20px; }
+    .nav-item.has-sub:hover .subnav,
+    .nav-item.has-sub:focus-within .subnav {
+      opacity: 1;
+      visibility: visible;
+      transform: none;
+      transition: opacity .2s ease, transform .2s ease, visibility 0s;
+    }
+    .nav-item.has-sub:hover .nav-caret, .nav-item.has-sub:focus-within .nav-caret { transform: rotate(180deg); }
+    .nav .subnav li { display: block; }
+    .nav .subnav-link { padding: 12px 20px; font-size: 12px; letter-spacing: .08em; white-space: nowrap; }
+    .nav .subnav-link:hover, .nav .subnav-link[aria-current="page"] { background: var(--yc-line-dark); color: var(--yc-white); box-shadow: inset 3px 0 0 var(--yc-red); }
   }
 </style>
 
@@ -278,33 +347,19 @@ const tread = Array.from({ length: 48 }, (_, i) => i * 7.5).map(
       const wasOpen = nav.classList.contains("is-open");
       close();
       const href = a.getAttribute("href") || "";
-      if (!wasOpen || !href.startsWith("#")) return;
-      const target = document.querySelector(href);
+      const hash = href.includes("#") ? href.slice(href.indexOf("#")) : "";
+      const samePage = href.startsWith("#") || href.split("#")[0] === location.pathname;
+      if (!wasOpen || !hash || !samePage) return;
+      const target = document.querySelector(hash);
       if (!target) return;
       e.preventDefault();
       requestAnimationFrame(() => {
         target.scrollIntoView({ behavior: "smooth" });
-        history.replaceState(null, "", href);
+        history.replaceState(null, "", hash);
       });
     })
   );
   document.addEventListener("keydown", (e) => e.key === "Escape" && close());
-
-  // Enlace activo según la sección visible
-  const links = [...nav.querySelectorAll<HTMLAnchorElement>(".nav-link")];
-  const sections = links
-    .map((l) => document.querySelector<HTMLElement>(l.getAttribute("href")!))
-    .filter((s): s is HTMLElement => !!s);
-  const io = new IntersectionObserver(
-    (entries) => {
-      entries.forEach((entry) => {
-        if (!entry.isIntersecting) return;
-        links.forEach((l) => l.setAttribute("aria-current", String(l.getAttribute("href") === `#${entry.target.id}`)));
-      });
-    },
-    { rootMargin: "-45% 0px -50% 0px" }
-  );
-  sections.forEach((s) => io.observe(s));
 
   // Progreso de lectura
   let ticking = false;

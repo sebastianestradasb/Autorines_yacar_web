@@ -1,0 +1,19 @@
+---
+// Franja negra de cifras (la última celda en rojo). Las cifras cuentan al aparecer.
+interface Props {
+  items: { value: string; text: string }[];
+  label?: string;
+}
+const { items, label = "Por qué confiar en nosotros" } = Astro.props;
+---
+
+<section class="trust" aria-label={label}>
+  <ul class:list={["container trust-grid", { "trust-grid-3": items.length === 3 }]}>
+    {items.map((item) => (
+      <li class="trust-cell">
+        <p class="trust-value data">{item.value}</p>
+        <p class="trust-text">{item.text}</p>
+      </li>
+    ))}
+  </ul>
+</section>

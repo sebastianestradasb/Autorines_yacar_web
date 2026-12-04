@@ -1,0 +1,69 @@
+---
+// Página 6 · Nosotros: historia, línea de tiempo, valores, equipo, maquinaria y clientes
+import Site from "../layouts/Site.astro";
+import PageHero from "../components/PageHero.astro";
+import Historia from "../components/Historia.astro";
+import FeatureBand from "../components/FeatureBand.astro";
+import Maquinaria from "../components/Maquinaria.astro";
+import TrustStrip from "../components/TrustStrip.astro";
+import Audiences from "../components/Audiences.astro";
+import CtaBand from "../components/CtaBand.astro";
+import heroNosotros from "../assets/fotos/taller-interior.jpg";
+import sala from "../assets/fotos/taller-sala.jpg";
+import { aboutMachines } from "../data/pages";
+import { site, whatsappUrl } from "../data/site";
+---
+
+<Site
+  title="Nosotros | Taller de Rines en Bogotá desde 2003 | Autorines Yacar"
+  description="Conozca a Autorines Yacar, un taller familiar de 20 personas en Bogotá, especializado en reparación, restauración y personalización de rines desde 2003."
+  ctaBand={false}
+>
+  <PageHero
+    label="Nosotros"
+    title="Más de dos décadas aprendiendo el oficio"
+    text="Un taller familiar de Bogotá que empezó con herramientas básicas y hoy restaura rines con maquinaria especializada."
+    image={heroNosotros}
+    position="center 35%"
+    primary={{ label: "Cotizar por WhatsApp", href: whatsappUrl(), external: true }}
+    secondary={{ label: "Conocer la maquinaria", href: "#maquinaria" }}
+  />
+
+  <Historia />
+
+  <FeatureBand
+    id="equipo"
+    eyebrow="Nuestro equipo"
+    title="Una empresa familiar de 20 personas"
+    text="Aplicamos nuestros años de experiencia a cada colaborador del taller. Hay un colorista con más de 20 años de experiencia en preparación y ajuste de colores."
+    tags={["Responsabilidad", "Honradez", "Sinceridad"]}
+    image={sala}
+    imageAlt="Sala de espera del taller Autorines Yacar"
+  />
+
+  <Maquinaria items={aboutMachines} />
+
+  <TrustStrip
+    label="Lo que facilitamos"
+    items={[
+      { value: "+200 rines", text: "De préstamo con llanta, para que siga usando su vehículo" },
+      { value: "3 vehículos", text: "Para recoger y entregar en Bogotá y alrededores" },
+      { value: "1 año", text: "De garantía en nuestros servicios principales" },
+    ]}
+  />
+
+  <Audiences
+    eyebrow="Con quién trabajamos"
+    title="Particulares, concesionarios, talleres y empresas"
+    lead="Trabajamos rines de carros y camionetas de gama media y alta."
+  />
+
+  <CtaBand
+    title="Conozca el taller"
+    text={`Visítenos en la ${site.address}, o escríbanos por WhatsApp.`}
+    buttons={[
+      { label: "Cotizar por WhatsApp", href: whatsappUrl(), external: true },
+      { label: "Cómo llegar", href: site.mapsUrl, external: true, variant: "ghost" },
+    ]}
+  />
+</Site>

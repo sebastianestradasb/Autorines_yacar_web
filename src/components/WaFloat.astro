@@ -1,0 +1,10 @@
+---
+import WaIcon from "./WaIcon.astro";
+import { whatsappUrl } from "../data/site";
+const { message } = Astro.props as { message?: string };
+---
+
+<a class="wa-float" href={whatsappUrl(message)} target="_blank" rel="noopener" aria-label="¿Cotizamos sus rines? Escríbanos por WhatsApp">
+  <WaIcon size={26} />
+  <span class="wa-label">¿Cotizamos sus rines?</span>
+</a>

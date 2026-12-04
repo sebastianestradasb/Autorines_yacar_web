@@ -1,64 +1,119 @@
 ---
-import { Image } from "astro:assets";
-import { gallery, galleryFilters } from "../data/content";
+// Galería de trabajos reales. Se usa completa en /galeria (agrupada por servicio, con filtros)
+// y como vista previa en Inicio y en cada servicio (filtrada y con enlace a la galería).
+import { Image, getImage } from "astro:assets";
+import { gallery, galleryFilters, type GalleryCategory } from "../data/content";
+import { galleryGroups } from "../data/pages";
 import { whatsappUrl } from "../data/site";
-import { getImage } from "astro:assets";
 import Comparador from "./Comparador.astro";
 
+interface Props {
+  eyebrow?: string;
+  title?: string;
+  lead?: string;
+  categories?: GalleryCategory[]; // solo estas categorías
+  limit?: number;
+  showFilters?: boolean;
+  showComparador?: boolean;
+  grouped?: boolean; // bloques por servicio con título y enlace (página Galería)
+  cta?: { title: string; label: string; href: string; external?: boolean } | null;
+}
+const {
+  eyebrow = "Trabajos reales",
+  title = "El antes y el después habla por nosotros",
+  lead = "Golpes, fisuras, pintura gastada y diseños a la medida. Estos son trabajos reales de nuestro taller.",
+  categories,
+  limit,
+  showFilters = true,
+  showComparador = true,
+  grouped = false,
+  cta = {
+    title: "¿Quiere un resultado así?",
+    label: "Cotice por WhatsApp",
+    href: whatsappUrl("Hola, vi sus trabajos en la página y quiero cotizar mis rines."),
+    external: true,
+  },
+} = Astro.props;
+
+const pool = categories ? gallery.filter((g) => categories.includes(g.category)) : gallery;
+const picked = limit ? pool.slice(0, limit) : pool;
 const items = await Promise.all(
-  gallery.map(async (item) => ({
-    ...item,
-    large: await getImage({ src: item.src, width: 1400, format: "webp" }),
-  }))
+  picked.map(async (item) => ({ ...item, large: await getImage({ src: item.src, width: 1400, format: "webp" }) }))
 );
+const filters = galleryFilters.filter((f) => f.id === "todos" || items.some((i) => i.category === f.id));
+const labelOf = (id: string) => galleryFilters.find((f) => f.id === id)?.label;
+const groups = galleryGroups.filter((g) => items.some((i) => i.category === g.id));
 ---
 
-<section class="trabajos" id="trabajos" aria-labelledby="trabajos-title">
+<section class="trabajos" id="trabajos" aria-labelledby="trabajos-title" data-grouped={grouped ? "true" : undefined}>
   <div class="container">
-    <div class="trabajos-top">
+    <div class:list={["trabajos-top", { "trabajos-top-solo": !showComparador }]}>
       <div class="trabajos-head">
-        <p class="eyebrow">Trabajos reales</p>
-        <h2 class="h2" id="trabajos-title">El antes y el después habla por nosotros</h2>
-        <p class="lead">Golpes, fisuras, pintura gastada y diseños a la medida. Estos son trabajos reales de nuestro taller.</p>
+        <p class="eyebrow">{eyebrow}</p>
+        <h2 class="h2" id="trabajos-title">{title}</h2>
+        {lead && <p class="lead">{lead}</p>}
       </div>
-      <div class="trabajos-cmp">
-        <Comparador />
-      </div>
+      {showComparador && (
+        <div class="trabajos-cmp">
+          <Comparador />
+        </div>
+      )}
     </div>
 
-    <div class="filters" role="group" aria-label="Filtrar trabajos">
-      {galleryFilters.map((f, i) => (
-        <button type="button" class="filter" data-filter={f.id} aria-pressed={i === 0 ? "true" : "false"}>
-          {f.label}
-          <span class="filter-n data">
-            {f.id === "todos" ? gallery.length : gallery.filter((g) => g.category === f.id).length}
-          </span>
-        </button>
-      ))}
-    </div>
-
-    <ul class="grid">
-      {items.map((item, i) => (
-        <li class="tile" data-cat={item.category}>
-          <button type="button" class="tile-btn" data-full={item.large.src} data-alt={item.alt}>
-            <Image
-              src={item.src}
-              alt={item.alt}
-              widths={[360, 600]}
-              sizes="(min-width: 1600px) 17vw, (min-width: 1024px) 25vw, (min-width: 640px) 33vw, 50vw"
-              loading="lazy"
-              class="tile-img"
-            />
-            <span class="tile-cat data">{galleryFilters.find((f) => f.id === item.category)?.label}</span>
+    {showFilters && filters.length > 2 && (
+      <div class="filters" role="group" aria-label="Filtrar trabajos">
+        {filters.map((f, i) => (
+          <button type="button" class="filter" data-filter={f.id} aria-pressed={i === 0 ? "true" : "false"}>
+            {f.label}
+            <span class="filter-n data">{f.id === "todos" ? items.length : items.filter((g) => g.category === f.id).length}</span>
           </button>
-        </li>
-      ))}
-    </ul>
+        ))}
+      </div>
+    )}
 
-    <div class="trabajos-cta">
-      <p class="h3">¿Quiere un resultado así?</p>
-      <a class="btn btn-primary" href={whatsappUrl("Hola, vi sus trabajos en la página y quiero cotizar mis rines.")} target="_blank" rel="noopener">Cotice por WhatsApp</a>
-    </div>
+    {grouped ? (
+      <div class="g-groups">
+        {groups.map((g) => (
+          <div class="g-group" data-cat={g.id}>
+            <div class="g-group-head">
+              <div>
+                <h3 class="g-group-title">{g.title}</h3>
+                <p>{g.text}</p>
+              </div>
+              <a class="g-group-link data" href={g.link.href}>{g.link.label} <span aria-hidden="true">→</span></a>
+            </div>
+            <ul class="grid">
+              {items.filter((i) => i.category === g.id).map((item) => (
+                <li class="tile" data-cat={item.category}>
+                  <button type="button" class="tile-btn" data-full={item.large.src} data-alt={item.alt}>
+                    <Image src={item.src} alt={item.alt} widths={[360, 600]} sizes="(min-width: 1600px) 17vw, (min-width: 1024px) 25vw, (min-width: 640px) 33vw, 50vw" loading="lazy" class="tile-img" />
+                    <span class="tile-cat data">{labelOf(item.category)}</span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
+      </div>
+    ) : (
+      <ul class="grid">
+        {items.map((item) => (
+          <li class="tile" data-cat={item.category}>
+            <button type="button" class="tile-btn" data-full={item.large.src} data-alt={item.alt}>
+              <Image src={item.src} alt={item.alt} widths={[360, 600]} sizes="(min-width: 1600px) 17vw, (min-width: 1024px) 25vw, (min-width: 640px) 33vw, 50vw" loading="lazy" class="tile-img" />
+              <span class="tile-cat data">{labelOf(item.category)}</span>
+            </button>
+          </li>
+        ))}
+      </ul>
+    )}
+
+    {cta && (
+      <div class="trabajos-cta">
+        <p class="h3">{cta.title}</p>
+        <a class="btn btn-primary" href={cta.href} target={cta.external ? "_blank" : undefined} rel={cta.external ? "noopener" : undefined}>{cta.label}</a>
+      </div>
+    )}
   </div>
 
   <dialog class="lightbox" aria-label="Foto ampliada">
@@ -82,6 +137,16 @@ const items = await Promise.all(
     .trabajos-cmp { justify-self: end; max-width: max(420px, calc((100vh - 200px) * .8)); }
   }
   .trabajos-head .h2 { margin-bottom: 20px; }
+  .trabajos-top-solo { grid-template-columns: 1fr !important; }
+
+  /* Bloques por servicio (página Galería) */
+  .g-groups { display: grid; gap: 56px; }
+  .g-group[hidden] { display: none; }
+  .g-group-head { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 12px 32px; margin-bottom: 18px; padding-bottom: 14px; border-bottom: 1px solid var(--yc-black); }
+  .g-group-title { margin: 0 0 6px; font-family: var(--font-display); font-stretch: 125%; font-style: italic; font-weight: 800; text-transform: uppercase; font-size: clamp(22px, 2.4vw, 34px); line-height: 1; }
+  .g-group-head p { margin: 0; color: var(--yc-body); }
+  .g-group-link { color: var(--yc-red-text); text-decoration: none; font-size: 13px; letter-spacing: .08em; text-transform: uppercase; white-space: nowrap; }
+  .g-group-link:hover { text-decoration: underline; text-decoration-thickness: 2px; }
 
   .filters { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; padding-bottom: 4px; margin-bottom: 24px; }
   .filters::-webkit-scrollbar { display: none; }
@@ -193,6 +258,8 @@ const items = await Promise.all(
   const root = document.querySelector<HTMLElement>("#trabajos")!;
   const filters = root.querySelectorAll<HTMLButtonElement>(".filter");
   const tiles = Array.from(root.querySelectorAll<HTMLElement>(".tile"));
+  // En la página Galería se ocultan bloques completos; en las vistas previas, fotos sueltas
+  const units = root.dataset.grouped ? Array.from(root.querySelectorAll<HTMLElement>(".g-group")) : tiles;
   const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   // Al filtrar, las fotos que quedan se reacomodan deslizándose y las nuevas aparecen
@@ -200,11 +267,11 @@ const items = await Promise.all(
     btn.addEventListener("click", () => {
       const f = btn.dataset.filter;
       filters.forEach((b) => b.setAttribute("aria-pressed", String(b === btn)));
-      const apply = () => tiles.forEach((t) => (t.hidden = f !== "todos" && t.dataset.cat !== f));
+      const apply = () => units.forEach((t) => (t.hidden = f !== "todos" && t.dataset.cat !== f));
       if (reduce) return apply();
-      const state = Flip.getState(tiles, { props: "opacity" });
+      const state = Flip.getState(units, { props: "opacity" });
       apply();
-      gsap.set(tiles.filter((t) => !t.hidden), { opacity: 1, y: 0, scale: 1 });
+      gsap.set(tiles.filter((t) => !t.closest("[hidden]")), { opacity: 1, y: 0, scale: 1 });
       Flip.from(state, {
         duration: 0.6,
         ease: "power3.inOut",

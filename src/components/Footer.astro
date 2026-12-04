@@ -1,23 +1,47 @@
 ---
-import { site } from "../data/site";
+// Pie de página (copy 1.5). El correo no se muestra: se retiró por pedido del equipo.
+import { site, hours, services, whatsappUrl } from "../data/site";
 const year = new Date().getFullYear();
+const company = [
+  { label: "Nosotros", href: "/nosotros" },
+  { label: "Galería", href: "/galeria" },
+  { label: "Contacto", href: "/contacto" },
+];
 ---
 
 <footer class="footer">
-  <div class="container footer-inner">
-    <div>
-      <img src="/logo-yacar-invertido.png" alt="Autorines Yacar S.A.S" width="91" height="64" loading="lazy" />
+  <div class="container footer-grid">
+    <div class="footer-brand">
+      <a href="/" aria-label="Autorines Yacar, ir al inicio">
+        <img src="/logo-yacar-invertido.png" alt="Autorines Yacar S.A.S" width="91" height="64" loading="lazy" />
+      </a>
       <p>Reparación, restauración y personalización de rines en Bogotá desde 2003.</p>
+      <ul class="social">
+        <li><a href={site.social.instagram} target="_blank" rel="noopener">Instagram</a></li>
+        <li><a href={site.social.tiktok} target="_blank" rel="noopener">TikTok</a></li>
+        <li><a href={site.social.facebook} target="_blank" rel="noopener">Facebook</a></li>
+      </ul>
     </div>
-    <ul class="footer-contact">
-      <li>{site.address}</li>
-      <li><a href={`https://wa.me/${site.whatsappNumber}`} target="_blank" rel="noopener">WhatsApp {site.whatsappDisplay}</a></li>
-    </ul>
-    <ul class="social">
-      <li><a href={site.social.instagram} target="_blank" rel="noopener">Instagram</a></li>
-      <li><a href={site.social.tiktok} target="_blank" rel="noopener">TikTok</a></li>
-      <li><a href={site.social.facebook} target="_blank" rel="noopener">Facebook</a></li>
-    </ul>
+
+    <nav class="footer-col" aria-label="Servicios">
+      <p class="footer-title data">Servicios</p>
+      <ul>{services.map((s) => <li><a href={s.href}>{s.label}</a></li>)}</ul>
+    </nav>
+
+    <nav class="footer-col" aria-label="Empresa">
+      <p class="footer-title data">Empresa</p>
+      <ul>{company.map((c) => <li><a href={c.href}>{c.label}</a></li>)}</ul>
+    </nav>
+
+    <div class="footer-col">
+      <p class="footer-title data">Contacto</p>
+      <ul>
+        <li><a href={site.mapsUrl} target="_blank" rel="noopener">{site.address}</a></li>
+        <li><a href={whatsappUrl()} target="_blank" rel="noopener">WhatsApp {site.whatsappDisplay}</a></li>
+      </ul>
+      <p class="footer-title data footer-title-gap">Horario</p>
+      <ul>{hours.map((h) => <li>{h.days}: {h.time}</li>)}</ul>
+    </div>
   </div>
   <div class="container footer-legal">
     <p class="data">© {year} Autorines Yacar. Todos los derechos reservados. · Sitio por LOGYC Studio</p>
@@ -25,21 +49,20 @@ const year = new Date().getFullYear();
 </footer>
 
 <style>
-  .footer { background: var(--yc-black); color: var(--yc-silver); padding-block: 48px 24px; }
-  .footer-inner {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    gap: 32px;
-  }
-  .footer-inner img { height: 64px; width: auto; margin-bottom: 16px; }
-  .footer-inner p { margin: 0; max-width: 40ch; }
-  .footer-contact { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; font-size: 15px; }
-  .footer-contact a { color: var(--yc-silver); text-decoration: none; }
-  .footer-contact a:hover { color: var(--yc-white); text-decoration: underline; text-decoration-color: var(--yc-red); }
-  .social { list-style: none; margin: 0; padding: 0; display: flex; gap: 24px; }
+  .footer { background: var(--yc-black); color: var(--yc-silver); padding-block: 64px 24px; }
+  .footer-grid { display: grid; gap: 40px; }
+  .footer-brand img { height: 64px; width: auto; margin-bottom: 16px; }
+  .footer-brand p { margin: 0 0 20px; max-width: 36ch; }
+  .footer-title { margin: 0 0 14px; font-size: 12px; letter-spacing: .1em; text-transform: uppercase; color: var(--yc-steel); }
+  .footer-title-gap { margin-top: 24px; }
+  .footer-col ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; font-size: 15px; }
+  .footer-col a { color: var(--yc-silver); text-decoration: none; }
+  .footer-col a:hover { color: var(--yc-white); text-decoration: underline; text-decoration-color: var(--yc-red); text-decoration-thickness: 2px; }
+  .social { list-style: none; margin: 0; padding: 0; display: flex; gap: 20px; }
   .social a { color: var(--yc-white); text-decoration: none; font-family: var(--font-display); font-stretch: 112%; font-weight: 600; font-size: 13px; letter-spacing: .08em; text-transform: uppercase; }
   .social a:hover { text-decoration: underline; text-decoration-color: var(--yc-red); text-decoration-thickness: 2px; }
-  .footer-legal { border-top: 1px solid var(--yc-line-dark); margin-top: 40px; padding-top: 20px; }
+  .footer-legal { border-top: 1px solid var(--yc-line-dark); margin-top: 48px; padding-top: 20px; }
   .footer-legal p { margin: 0; font-size: 12px; color: var(--yc-steel); }
+  @media (min-width: 768px) { .footer-grid { grid-template-columns: repeat(2, 1fr); } }
+  @media (min-width: 1100px) { .footer-grid { grid-template-columns: 1.4fr 1fr 0.7fr 1fr; gap: 56px; } }
 </style>
