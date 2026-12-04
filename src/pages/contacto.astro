@@ -6,7 +6,7 @@ import ContactInfo from "../components/ContactInfo.astro";
 import QuoteForm from "../components/QuoteForm.astro";
 import FeatureBand from "../components/FeatureBand.astro";
 import Faq from "../components/Faq.astro";
-import heroContacto from "../assets/fotos/taller-fachada.jpg";
+import heroContacto from "../assets/ia/hero-contacto.jpg";
 import { contactFaqs } from "../data/pages";
 import { site, whatsappUrl } from "../data/site";
 ---
@@ -21,7 +21,7 @@ import { site, whatsappUrl } from "../data/site";
     title="Visítenos o escríbanos"
     text="Envíenos fotos de su rin por WhatsApp y le decimos qué se puede hacer. O pase por el taller."
     image={heroContacto}
-    position="center 40%"
+    position="75% center"
     primary={{ label: "Cotizar por WhatsApp", href: whatsappUrl(), external: true }}
     secondary={{ label: "Cómo llegar", href: "#ubicacion" }}
   />

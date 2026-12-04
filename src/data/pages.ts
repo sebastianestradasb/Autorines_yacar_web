@@ -3,10 +3,10 @@
 import type { ImageMetadata } from "astro";
 import type { GalleryCategory } from "./content";
 
-import heroRestauracion from "../assets/ia/rin-diamantado.jpg";
-import heroCalipers from "../assets/fotos/caliper-verde-amg.jpg";
-import heroReparacion from "../assets/fotos/maquina-cnc.jpg";
-import heroAlineacion from "../assets/fotos/taller-interior.jpg";
+import heroRestauracion from "../assets/ia/hero-restauracion.jpg";
+import heroCalipers from "../assets/ia/hero-calipers.jpg";
+import heroReparacion from "../assets/ia/hero-reparacion.jpg";
+import heroAlineacion from "../assets/ia/hero-alineacion.jpg";
 import cardRestauracion from "../assets/fotos/audi-despues.jpg";
 import cardCalipers from "../assets/fotos/caliper-verde-amg.jpg";
 import cardReparacion from "../assets/fotos/maquina-cnc.jpg";
