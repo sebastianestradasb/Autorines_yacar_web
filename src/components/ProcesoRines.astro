@@ -1,0 +1,96 @@
+---
+// Antes y después controlado por scroll: el mismo rin gira 72° (un quinto de vuelta, por sus 5 birlos)
+// y se transforma en tres etapas. La animación vive en src/scripts/procesoRines.ts.
+// Sin JavaScript o con "reducir movimiento" se muestra la versión estática apilada (.rines-static).
+import { procesoRines } from "../data/procesoRines";
+
+const { eyebrow, title, cta, stages } = procesoRines;
+const total = String(stages.length).padStart(2, "0");
+const num = (i: number) => String(i + 1).padStart(2, "0");
+---
+
+<section class="rines" id="antes-y-despues" aria-label={title} data-rines>
+  <div class="rines-track">
+    <div class="rines-stage">
+      <div class="container rines-grid">
+        <div class="rines-progress" role="group" aria-label="Etapas del rin">
+          <span class="rines-rail" aria-hidden="true"><span class="rines-fill"></span></span>
+          {stages.map((s, i) => (
+            <button
+              type="button"
+              class:list={["rines-dot", { "is-on": i === 0 }]}
+              data-go={i}
+              aria-label={`Ir a la etapa ${i + 1}: ${s.title}`}
+              aria-current={i === 0 ? "step" : undefined}
+            >
+              <span class="rines-dot-mark" aria-hidden="true"></span>
+              <span class="rines-dot-num data" aria-hidden="true">{num(i)}</span>
+            </button>
+          ))}
+        </div>
+
+        <div class="rines-copy">
+          <div class="rines-head">
+            <p class="eyebrow rines-eyebrow">{eyebrow}</p>
+            <p class="rines-count data" aria-hidden="true"><span data-rines-count>01</span> / {total}</p>
+          </div>
+          <h2 class="h2 rines-title" id="rines-title">{title}</h2>
+
+          <div class="rines-steps">
+            {stages.map((s, i) => (
+              <article class="rines-step" data-step={i} aria-hidden={i === 0 ? undefined : "true"}>
+                <span class="rines-num" aria-hidden="true">{num(i)}</span>
+                <h3 class="rines-step-title">{s.title}</h3>
+                <p class="rines-text">{s.text}</p>
+                <ul class="chip-row rines-chips">{s.chips.map((c) => <li>{c}</li>)}</ul>
+                {i === stages.length - 1 && (
+                  <a class="btn btn-primary rines-cta" href={cta.href} target="_blank" rel="noopener" tabindex="-1" aria-hidden="true">
+                    {cta.label}
+                  </a>
+                )}
+              </article>
+            ))}
+          </div>
+        </div>
+
+        <div class="rines-visual">
+          <span class="rines-shadow" aria-hidden="true"></span>
+          {stages.map((s, i) => (
+            <div class="rines-layer" data-layer={i} aria-hidden={i === 0 ? undefined : "true"}>
+              <img
+                src={s.image.src}
+                width={s.image.width}
+                height={s.image.height}
+                alt={s.alt}
+                loading="eager"
+                decoding="async"
+              />
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Versión estática: sin JavaScript o con movimiento reducido -->
+  <div class="container rines-static">
+    <p class="eyebrow rines-eyebrow">{eyebrow}</p>
+    <h2 class="h2 rines-static-title">{title}</h2>
+    <ol class="rines-static-list">
+      {stages.map((s, i) => (
+        <li class="rines-static-item">
+          <img src={s.image.src} width={s.image.width} height={s.image.height} alt={s.alt} loading="lazy" decoding="async" />
+          <div>
+            <span class="rines-num" aria-hidden="true">{num(i)}</span>
+            <h3 class="rines-step-title">{s.title}</h3>
+            <p class="rines-text">{s.text}</p>
+            <ul class="chip-row rines-chips">{s.chips.map((c) => <li>{c}</li>)}</ul>
+            {i === stages.length - 1 && (
+              <a class="btn btn-primary" href={cta.href} target="_blank" rel="noopener">{cta.label}</a>
+            )}
+          </div>
+        </li>
+      ))}
+    </ol>
+  </div>
+</section>

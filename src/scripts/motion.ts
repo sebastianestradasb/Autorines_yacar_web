@@ -2,6 +2,7 @@
 // y todo el contenido queda visible desde el inicio.
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { initProcesoRines } from "./procesoRines";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -394,6 +395,9 @@ if (!reduce) {
       });
     });
   }
+
+  /* ---------- Antes y después: el rin que se transforma con el scroll ---------- */
+  initProcesoRines();
 
   // Recalcular posiciones cuando terminan de cargar fotos y fuentes
   window.addEventListener("load", () => ScrollTrigger.refresh());
