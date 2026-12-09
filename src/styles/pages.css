@@ -260,7 +260,7 @@ html.motion .rines-static { display: none; }
   font-weight: 800;
   font-size: 40px;
   line-height: .9;
-  color: rgba(15, 15, 16, .16);
+  color: var(--yc-red);
 }
 .rines-step-title {
   font-family: var(--font-display);

@@ -276,6 +276,8 @@
 .reason { position: relative; }
 .reason .h3 { transition: color .3s ease, transform .3s ease; }
 .reason:hover .h3 { color: var(--yc-red-text); transform: translateX(6px); }
+#porque .reason .h3 { color: var(--yc-red-text); }
+#porque .reason:hover .h3 { color: var(--yc-black); }
 @media (min-width: 768px) {
   .reasons { grid-template-columns: repeat(2, 1fr); column-gap: 40px; }
 }
