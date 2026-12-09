@@ -188,9 +188,9 @@ html.motion .rines-static { display: none; }
   height: 100%;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  grid-template-rows: minmax(0, 50%) auto minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr) auto auto;
   gap: 10px;
-  padding-block: 14px 18px;
+  padding-block: 14px 36px;
 }
 
 /* Rin: capas apiladas. La envoltura lleva el barrido cónico (fijo en pantalla), la foto lleva el giro */

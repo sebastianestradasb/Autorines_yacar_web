@@ -324,24 +324,12 @@ if (!reduce) {
     });
   }
 
-  /* ---------- Cinta de marcas: acelera con la velocidad del scroll ---------- */
+  /* ---------- Cinta de marcas: velocidad constante, no depende del scroll ---------- */
   const track = document.querySelector<HTMLElement>(".marquee-track");
   if (track) {
-    const loop = gsap.to(track, { xPercent: -50, duration: 32, ease: "none", repeat: -1 });
-    let dir = 1;
-    ScrollTrigger.create({
-      trigger: ".marcas",
-      start: "top bottom",
-      end: "bottom top",
-      onUpdate: (self) => {
-        dir = self.direction;
-        const boost = Math.min(Math.abs(self.getVelocity()) / 250, 6);
-        gsap.to(loop, { timeScale: dir * (1 + boost), duration: 0.2, overwrite: true });
-        gsap.to(loop, { timeScale: dir, duration: 1.2, delay: 0.25, overwrite: false });
-      },
-    });
-    track.addEventListener("pointerenter", () => gsap.to(loop, { timeScale: 0.2, duration: 0.6, overwrite: true }));
-    track.addEventListener("pointerleave", () => gsap.to(loop, { timeScale: dir, duration: 0.6, overwrite: true }));
+    // 32 s por cada 15 marcas (la velocidad original); la cinta tiene 20 por mitad
+    const perHalf = track.querySelector(".marquee-half")!.childElementCount;
+    gsap.to(track, { xPercent: -50, duration: (32 * perHalf) / 15, ease: "none", repeat: -1 });
   }
 
   /* ---------- Preguntas: abren y cierran con suavidad (una a la vez) ---------- */

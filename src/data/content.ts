@@ -153,28 +153,28 @@ export const galleryFilters: { id: GalleryCategory | "todos"; label: string }[] 
   { id: "calipers", label: "Calipers" },
 ];
 
-export const gallery: { src: ImageMetadata; alt: string; category: GalleryCategory }[] = [
-  { src: diamBitono, alt: "Rin bitono negro con caras diamantadas", category: "diamantado" },
-  { src: caliperVerde, alt: "Rin Mercedes-Benz AMG negro con caliper y filo verdes", category: "calipers" },
-  { src: pinBronce, alt: "Porsche Macan con rines pintados en bronce frente al taller", category: "pintura" },
-  { src: resPlata, alt: "Rin plateado restaurado en cabina", category: "restauracion" },
-  { src: diamMercedes, alt: "Mercedes-Benz con rines negros diamantados", category: "diamantado" },
-  { src: pinRojoNegro, alt: "Rin pintado en negro con acabado rojo", category: "pintura" },
-  { src: caliperRojo, alt: "Rin negro con caliper rojo montado en el vehículo", category: "calipers" },
-  { src: resBitono, alt: "Rin bitono restaurado montado con llanta", category: "restauracion" },
-  { src: diamPlata, alt: "Rin con caras diamantadas en acabado espejo", category: "diamantado" },
-  { src: pinFiloRojo, alt: "Rin plateado con filo rojo en vehículo de transporte", category: "pintura" },
-  { src: caliperRojoRinNegro, alt: "Rin negro brillante con caliper rojo", category: "calipers" },
-  { src: resBmwMate, alt: "Rin BMW restaurado en negro mate", category: "restauracion" },
-  { src: diamMate, alt: "Rin negro mate con caras diamantadas", category: "diamantado" },
-  { src: pinNegroBronce, alt: "Rin negro brillante con radios en bronce", category: "pintura" },
-  { src: pinCupra, alt: "Rin Cupra pintado en negro brillante", category: "pintura" },
-  { src: diamNegro, alt: "Rin negro con diamantado en los radios", category: "diamantado" },
-  { src: pinVerde, alt: "Rin negro con filo verde personalizado", category: "pintura" },
-  { src: pinBmw, alt: "BMW con rines pintados en negro", category: "pintura" },
+export const gallery: { src: ImageMetadata; alt: string; title: string; category: GalleryCategory }[] = [
+  { src: diamBitono, alt: "Rin bitono negro con caras diamantadas", title: "Bitono", category: "diamantado" },
+  { src: caliperVerde, alt: "Rin Mercedes-Benz AMG negro con caliper y filo verdes", title: "Caliper verde", category: "calipers" },
+  { src: pinBronce, alt: "Porsche Macan con rines pintados en bronce frente al taller", title: "Pintura bronce", category: "pintura" },
+  { src: resPlata, alt: "Rin plateado restaurado en cabina", title: "Rin plata", category: "restauracion" },
+  { src: diamMercedes, alt: "Mercedes-Benz con rines negros diamantados", title: "Mercedes negro", category: "diamantado" },
+  { src: pinRojoNegro, alt: "Rin pintado en negro con acabado rojo", title: "Rojo y negro", category: "pintura" },
+  { src: caliperRojo, alt: "Rin negro con caliper rojo montado en el vehículo", title: "Caliper rojo", category: "calipers" },
+  { src: resBitono, alt: "Rin bitono restaurado montado con llanta", title: "Rin bitono", category: "restauracion" },
+  { src: diamPlata, alt: "Rin con caras diamantadas en acabado espejo", title: "Efecto espejo", category: "diamantado" },
+  { src: pinFiloRojo, alt: "Rin plateado con filo rojo en vehículo de transporte", title: "Filo rojo", category: "pintura" },
+  { src: caliperRojoRinNegro, alt: "Rin negro brillante con caliper rojo", title: "Caliper rojo 2", category: "calipers" },
+  { src: resBmwMate, alt: "Rin BMW restaurado en negro mate", title: "BMW negro mate", category: "restauracion" },
+  { src: diamMate, alt: "Rin negro mate con caras diamantadas", title: "Negro mate", category: "diamantado" },
+  { src: pinNegroBronce, alt: "Rin negro brillante con radios en bronce", title: "Radios bronce", category: "pintura" },
+  { src: pinCupra, alt: "Rin Cupra pintado en negro brillante", title: "Cupra negro", category: "pintura" },
+  { src: diamNegro, alt: "Rin negro con diamantado en los radios", title: "Radios", category: "diamantado" },
+  { src: pinVerde, alt: "Rin negro con filo verde personalizado", title: "Filo verde", category: "pintura" },
+  { src: pinBmw, alt: "BMW con rines pintados en negro", title: "BMW pintado", category: "pintura" },
 ];
 
-export const brands = ["Mazda", "Mercedes-Benz", "BMW", "Renault", "Nissan"];
+export const brands = ["Mazda", "Mercedes-Benz", "BMW", "Renault", "Nissan", "Toyota", "Chevrolet", "Kia", "Hyundai", "Ford", "Audi", "Volkswagen", "Honda", "Land Rover", "Jeep", "Porsche", "Volvo", "Mitsubishi", "Suzuki", "Lexus"];
 
 export const timeline = [
   { year: "2003", text: "Fredy Chávez funda Autorines Yacar." },
