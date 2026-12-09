@@ -202,3 +202,14 @@ export const faqs = [
   { q: "¿Tienen garantía?", a: "Sí. Restauración y pintura tienen 1 año de garantía contra desprendimiento; la reconstrucción tiene 1 año de garantía." },
   { q: "¿Trabajan rines de moto?", a: "No. Trabajamos rines de aluminio de carros y camionetas, de 13\" a 22\"." },
 ];
+
+// Reseñas reales de la ficha de Google (copiadas tal cual; 5 estrellas). Cifras de la ficha al 9 dic 2026.
+export const googleRating = { score: "4,5", count: 69 };
+export const googleReviews: { name: string; text: string }[] = [
+  { name: "José Ernesto Orjuela", text: "Buena atención, el trabajo excelente y cumplieron con la fecha y hora de entrega." },
+  { name: "Samuel D'leiva Rios", text: "Muy buen servicio, y un trabajo excelente." },
+  { name: "William Ruano", text: "Me pareció un muy buen trabajo. El acabado que le dieron a los rines fue perfecto. Muy recomendado." },
+  { name: "Oscar Torres", text: "Fui por un rayón profundo en un rin de lujo, lo dejaron perfecto! Me prestaron otro rin con llanta para poder seguir con mis diligencias." },
+  { name: "Daniel Ricardo Duarte Reyes", text: "Atención excelente y un trabajo de alta calidad. Sin duda lo recomiendo con toda seguridad!" },
+  { name: "Andres Forero", text: "Excelente servicio para mantenimiento de rines." },
+];

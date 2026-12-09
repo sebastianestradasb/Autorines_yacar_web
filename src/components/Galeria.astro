@@ -75,7 +75,7 @@ const groups = galleryGroups.filter((g) => items.some((i) => i.category === g.id
       </div>
     )}
 
-    {(perspective || elastic) && cta && (
+    {perspective && cta && (
       <div class="trabajos-cta-top">
         <p class="h2">{cta.title}</p>
         <a class="btn btn-primary" href={cta.href} target={cta.external ? "_blank" : undefined} rel={cta.external ? "noopener" : undefined}>{cta.label}</a>
@@ -107,6 +107,14 @@ const groups = galleryGroups.filter((g) => items.some((i) => i.category === g.id
         ))}
       </div>
     ) : elastic ? (
+      <div class="eg-track" style={`--n:${items.length}`}>
+      <div class="eg-sticky">
+      {cta && (
+        <div class="trabajos-cta-top">
+          <p class="h2">{cta.title}</p>
+          <a class="btn btn-primary" href={cta.href} target={cta.external ? "_blank" : undefined} rel={cta.external ? "noopener" : undefined}>{cta.label}</a>
+        </div>
+      )}
       <div class="eg" role="group" aria-label="Trabajos del taller">
         {items.map((item, i) => (
           <div class:list={["eg-item", { "is-active": i === 0 }]} data-i={i}>
@@ -127,6 +135,8 @@ const groups = galleryGroups.filter((g) => items.some((i) => i.category === g.id
             </button>
           </div>
         ))}
+      </div>
+      </div>
       </div>
     ) : perspective ? (
       <div class="pg" role="group" aria-roledescription="carrusel" aria-label="Trabajos del taller" tabindex="0">
@@ -266,10 +276,16 @@ const groups = galleryGroups.filter((g) => items.some((i) => i.category === g.id
 
 
   /* Acordeón elástico */
-  .eg { display: flex; flex-direction: column; gap: 6px; height: 560px; max-width: 1080px; margin-inline: auto; }
+  /* Móvil: el acordeón queda fijo y el scroll va abriendo una foto tras otra */
+  .eg-track { height: calc(100svh + var(--n) * 80svh); }
+  .eg-sticky { position: sticky; top: 84px; padding-block: 6px 12px; background: var(--yc-bg); }
+  .eg-sticky .trabajos-cta-top { gap: 12px; margin: 0 0 14px; }
+  .eg-sticky .trabajos-cta-top .h2 { font-size: clamp(22px, 6.4vw, 28px); max-width: 20ch; }
+  .eg-sticky .trabajos-cta-top .btn { padding: 13px 20px; font-size: 13px; }
+  .eg { display: flex; flex-direction: column; gap: 6px; height: clamp(400px, calc(100svh - 270px), 540px); max-width: 1080px; margin-inline: auto; }
   .eg-item { position: relative; flex: 1 1 0; min-height: 0; min-width: 0; overflow: hidden; background: var(--yc-graphite); transition: flex-grow .7s cubic-bezier(.25, 1, .5, 1), filter .5s ease; filter: brightness(.55); }
   .eg-item:hover { filter: brightness(.75); }
-  .eg-item.is-active { flex-grow: 7; filter: none; border-bottom: 4px solid var(--yc-red); }
+  .eg-item.is-active { flex-grow: 9; filter: none; border-bottom: 4px solid var(--yc-red); }
   .eg-btn { position: absolute; inset: 0; display: block; width: 100%; height: 100%; padding: 0; border: 0; background: none; color: var(--yc-white); text-align: left; cursor: pointer; }
   .eg-btn:focus-visible { outline: 3px solid var(--yc-red); outline-offset: -3px; }
   .eg :global(.eg-img) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transform: scale(1.1); transition: transform 1s ease; }
@@ -286,6 +302,11 @@ const groups = galleryGroups.filter((g) => items.some((i) => i.category === g.id
   .eg-side-title { display: none; }
   .eg-side-num { font-size: 12px; font-weight: 600; }
   @media (min-width: 960px) {
+    .eg-track { height: auto; }
+    .eg-sticky { position: static; padding: 0; }
+    .eg-sticky .trabajos-cta-top { gap: 24px; margin: 8px 0 28px; }
+    .eg-sticky .trabajos-cta-top .h2 { font-size: clamp(40px, 3.4vw, 60px); max-width: 18ch; }
+    .eg-sticky .trabajos-cta-top .btn { padding: 18px 28px; font-size: inherit; }
     .eg { flex-direction: row; gap: 8px; height: 400px; }
     .eg-item.is-active { flex-grow: 4; }
     .eg-side { flex-direction: column; justify-content: flex-end; padding-bottom: 20px; }
@@ -394,11 +415,43 @@ const groups = galleryGroups.filter((g) => items.some((i) => i.category === g.id
     const its = Array.from(eg.querySelectorAll<HTMLElement>(".eg-item"));
     const open = (el: HTMLElement) => its.forEach((i) => i.classList.toggle("is-active", i === el));
     its.forEach((el) => {
-      el.addEventListener("mouseenter", () => open(el));
+      el.addEventListener("mouseenter", () => { if (!window.matchMedia("(max-width: 959px)").matches) open(el); });
       el.querySelector<HTMLButtonElement>(".eg-btn")!.addEventListener("click", (e) => {
         if (!el.classList.contains("is-active")) { e.stopImmediatePropagation(); open(el); }
       }, true);
     });
+    // Móvil: el scroll abre las fotos una por una mientras el acordeón queda fijo
+    const track = eg.closest<HTMLElement>(".eg-track")!;
+    const mobile = window.matchMedia("(max-width: 959px)");
+    const follow = () => {
+      if (!mobile.matches) return;
+      const r = track.getBoundingClientRect();
+      const st = track.querySelector<HTMLElement>(".eg-sticky")!;
+      const run = r.height - st.offsetHeight;
+      const p = Math.max(0, Math.min(0.9999, (84 - r.top) / run));
+      target = Math.floor(p * its.length);
+      step();
+    };
+    // Las fotos se abren de una en una: aunque el scroll avance rápido, cada foto se ve su momento
+    let target = 0;
+    let last = 0;
+    let timer = 0;
+    const step = () => {
+      const cur = its.findIndex((x) => x.classList.contains("is-active"));
+      if (cur === target) return;
+      const wait = 420 - (performance.now() - last);
+      if (wait > 0) {
+        clearTimeout(timer);
+        timer = window.setTimeout(step, wait);
+        return;
+      }
+      open(its[cur + Math.sign(target - cur)]);
+      last = performance.now();
+      if (cur + Math.sign(target - cur) !== target) timer = window.setTimeout(step, 430);
+    };
+    window.addEventListener("scroll", follow, { passive: true });
+    window.addEventListener("resize", follow);
+    follow();
     eg.addEventListener("keydown", (e) => {
       const i = its.findIndex((x) => x.classList.contains("is-active"));
       if (e.key === "ArrowRight" || e.key === "ArrowDown") open(its[Math.min(its.length - 1, i + 1)]);

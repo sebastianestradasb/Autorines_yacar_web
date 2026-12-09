@@ -82,8 +82,8 @@
 }
 
 /* SERVICIOS: tarjetas que se apilan al hacer scroll */
-.servicios { padding-block: 96px; }
-.svc-stack { position: relative; padding-bottom: 8vh; }
+.servicios { padding-block: 96px 48px; }
+.svc-stack { position: relative; padding-bottom: 0; }
 .svc-card {
   --top: calc(84px + var(--i) * 12px);
   position: sticky;
@@ -169,7 +169,6 @@
 .svc-card-red .svc-card-num, .svc-card-red .svc-text { color: var(--yc-white); }
 .svc-card-red .svc-card-title { font-size: clamp(30px, 8vw, 72px); max-width: 14ch; }
 
-.svc-note { margin: 24px 0 0; font-size: 14px; color: var(--yc-slate); }
 
 .btn-white { background: var(--yc-white); color: var(--yc-black); }
 .btn-white:hover { background: var(--yc-black); color: var(--yc-white); }

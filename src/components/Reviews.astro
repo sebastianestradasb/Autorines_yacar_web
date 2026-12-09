@@ -1,24 +1,103 @@
 ---
-// Reseñas de Google (copy 2.9). Las reseñas no se escriben a mano: se enlaza la ficha de Google Maps.
-// Pendiente: conectar la ficha (Google Places) y verificar la cifra de estrellas antes de mostrarla.
+// Reseñas reales de nuestra ficha de Google (texto copiado tal cual, ver data/content.ts).
+import { googleRating, googleReviews } from "../data/content";
 import { site } from "../data/site";
+const star = "M12 2.5l2.9 6.2 6.6.7-4.9 4.5 1.4 6.6L12 17.2l-6 3.3 1.4-6.6-4.9-4.5 6.6-.7z";
 ---
 
 <section class="reviews" aria-labelledby="reviews-title">
   <div class="container reviews-inner">
-    <div>
+    <div class="reviews-intro">
       <p class="eyebrow">Reseñas</p>
       <h2 class="h2" id="reviews-title">Lo que dicen nuestros clientes</h2>
       <p class="lead">Reseñas reales de nuestra ficha en Google.</p>
-    </div>
-    <div class="reviews-card">
-      <div class="reviews-stars" aria-hidden="true">
-        {[0, 1, 2, 3, 4].map(() => (
-          <svg viewBox="0 0 24 24" width="28" height="28"><path d="M12 2.5l2.9 6.2 6.6.7-4.9 4.5 1.4 6.6L12 17.2l-6 3.3 1.4-6.6-4.9-4.5 6.6-.7z" fill="currentColor" /></svg>
-        ))}
+      <div class="reviews-score">
+        <span class="reviews-score-num">{googleRating.score}</span>
+        <span class="reviews-stars" aria-hidden="true">
+          {[0, 1, 2, 3, 4].map(() => (<svg viewBox="0 0 24 24" width="22" height="22"><path d={star} fill="currentColor" /></svg>))}
+        </span>
+        <span class="reviews-count">{googleRating.count} opiniones en Google</span>
       </div>
-      <p class="reviews-text">Lea lo que opinan quienes ya restauraron sus rines con nosotros.</p>
       <a class="btn btn-primary" href={site.mapsUrl} target="_blank" rel="noopener">Ver todas las reseñas en Google</a>
     </div>
+    <ul class="reviews-list">
+      {googleReviews.map((r) => (
+        <li class="review-item">
+         <div class="review">
+          <span class="reviews-stars" role="img" aria-label="5 estrellas">
+            {[0, 1, 2, 3, 4].map(() => (<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d={star} fill="currentColor" /></svg>))}
+          </span>
+          <p class="review-text">{r.text}</p>
+          <p class="review-name">{r.name}</p>
+         </div>
+        </li>
+      ))}
+    </ul>
   </div>
 </section>
+
+<script>
+  import gsap from "gsap";
+  import { ScrollTrigger } from "gsap/ScrollTrigger";
+
+  const desktop = window.matchMedia("(min-width: 1024px) and (hover: hover)");
+  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const section = document.querySelector<HTMLElement>(".reviews");
+  if (section && !reduce) {
+    gsap.registerPlugin(ScrollTrigger);
+    const items = gsap.utils.toArray<HTMLElement>(section.querySelectorAll(".review-item"));
+
+    // El 4,5 cuenta hasta su valor al aparecer (escritorio y móvil)
+    const num = section.querySelector<HTMLElement>(".reviews-score-num");
+    if (num) {
+      const o = { v: 0 };
+      num.textContent = "0,0";
+      ScrollTrigger.create({
+        trigger: num,
+        start: "top 90%",
+        once: true,
+        onEnter: () =>
+          gsap.to(o, { v: 4.5, duration: 1.4, ease: "power2.out", onUpdate: () => (num.textContent = o.v.toFixed(1).replace(".", ",")) }),
+      });
+    }
+
+    if (desktop.matches) {
+      // Escritorio: las tarjetas entran escalonadas y las dos columnas se desplazan a distinta velocidad
+      items.forEach((el, i) => {
+        const right = i % 2 === 1;
+        gsap.fromTo(
+          el,
+          { y: right ? 130 : 60 },
+          { y: right ? -30 : -10, ease: "none", scrollTrigger: { trigger: section.querySelector(".reviews-list"), start: "top 95%", end: "bottom 35%", scrub: 0.6 } }
+        );
+        gsap.fromTo(el, { opacity: 0 }, { opacity: 1, ease: "none", scrollTrigger: { trigger: el, start: "top 98%", end: "top 78%", scrub: true } });
+      });
+
+      // Hover: la tarjeta se levanta, se inclina hacia el cursor y se oscurece
+      section.querySelectorAll<HTMLElement>(".review").forEach((card) => {
+        const rx = gsap.quickTo(card, "rotationX", { duration: 0.5, ease: "power3.out" });
+        const ry = gsap.quickTo(card, "rotationY", { duration: 0.5, ease: "power3.out" });
+        gsap.set(card, { transformPerspective: 800 });
+        card.addEventListener("pointermove", (e) => {
+          const r = card.getBoundingClientRect();
+          ry(((e.clientX - r.left) / r.width - 0.5) * 8);
+          rx(-((e.clientY - r.top) / r.height - 0.5) * 8);
+        });
+        card.addEventListener("pointerleave", () => {
+          rx(0);
+          ry(0);
+        });
+      });
+    } else {
+      // Móvil: atado al scroll. Cada tarjeta se desliza hacia la derecha mientras sube
+      // y sus estrellas se encienden una a una
+      items.forEach((el) => {
+        const stars = el.querySelectorAll<SVGElement>(".reviews-stars svg");
+        gsap
+          .timeline({ scrollTrigger: { trigger: el, start: "top 96%", end: "top 55%", scrub: 0.5 } })
+          .fromTo(el, { x: -70, opacity: 0 }, { x: 0, opacity: 1, ease: "none", duration: 1 }, 0)
+          .fromTo(stars, { scale: 0, opacity: 0 }, { scale: 1, opacity: 1, ease: "none", stagger: 0.12, duration: 0.5 }, 0.35);
+      });
+    }
+  }
+</script>
