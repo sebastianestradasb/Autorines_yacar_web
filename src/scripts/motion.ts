@@ -41,21 +41,22 @@ if (!reduce) {
   const hero = document.querySelector<HTMLElement>(".hero");
   if (hero) {
     const copy = hero.querySelector<HTMLElement>(".hero-copy")!;
-    const title = hero.querySelector<HTMLElement>(".h1")!;
-    const bg = hero.querySelector<HTMLElement>(".hero-bg");
-    const words = splitWords(title);
     gsap.set(copy, { opacity: 1 });
 
-    const intro = gsap.timeline({ defaults: { ease: "power4.out" } });
-    if (bg) intro.fromTo(bg, { scale: 1.18 }, { scale: 1, duration: 2.6, ease: "power2.out" }, 0);
-    intro
-      .from(hero.querySelector(".eyebrow"), { opacity: 0, x: -16, duration: 0.6 }, 0.2)
-      .from(words, { yPercent: 115, duration: 1, stagger: 0.07 }, 0.3)
-      .from(hero.querySelector(".lead"), { opacity: 0, y: 20, duration: 0.8 }, 0.75)
-      .from($$(".hero-actions .btn", hero), { opacity: 0, y: 20, duration: 0.7, stagger: 0.1 }, 0.9);
+    // El texto entra deslizándose desde fuera de la pantalla, de izquierda a derecha (sin fundido)
+    const lines = $$(".eyebrow, .h1, .lead, .hero-actions", hero);
+    gsap.from(lines, {
+      x: (_, el: HTMLElement) => -(el.getBoundingClientRect().right + 40),
+      duration: 1.1,
+      stagger: 0.14,
+      delay: 0.15,
+      ease: "power3.out",
+      clearProps: "transform",
+    });
 
     /* Torno en movimiento: cada cuadro del video se dibuja según el scroll.
-       Bajar hace girar el rin y salir chispas; subir lo devuelve. Sin scroll, queda quieto. */
+       Al entrar gira solo unos 2 s y se detiene; después avanza con el scroll,
+       con el hero fijo hasta que termina. */
     const canvas = hero.querySelector<HTMLCanvasElement>(".hero-frames");
     const saveData = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData;
     if (canvas && !saveData) {
@@ -64,16 +65,27 @@ if (!reduce) {
       const count = Number(canvas.dataset.count || 0);
       const frames: HTMLImageElement[] = [];
       const ctx = canvas.getContext("2d")!;
-      const pxPerFrame = mobile ? 6 : 9; // píxeles de scroll por cuadro
+      const track = hero.parentElement!;
+      track.classList.add("is-pinned");
+      let top = 0; // altura a la que queda fijo el hero
       let target = 0;
       let shown = -1;
       let current = 0;
+      let progress = 0; // avance del scroll, de 0 a 1
+      const INTRO = 20; // cuadros que se reproducen solos al entrar
+      const INTRO_MS = 2000;
+      let introStart = 0;
 
       const sizeCanvas = () => {
         const dpr = Math.min(window.devicePixelRatio || 1, 2);
         canvas.width = Math.round(canvas.clientWidth * dpr);
         canvas.height = Math.round(canvas.clientHeight * dpr);
+        ctx.imageSmoothingQuality = "high";
         shown = -1;
+        const header = document.querySelector<HTMLElement>("header")?.offsetHeight || 0;
+        // Si el hero es más alto que la pantalla, se fija cuando ya se ve completo
+        top = Math.min(header, window.innerHeight - hero.offsetHeight);
+        hero.style.top = `${top}px`;
       };
       // Dibuja el cuadro cubriendo el hero (como object-fit: cover), anclado a la derecha o arriba
       const draw = (i: number) => {
@@ -87,11 +99,12 @@ if (!reduce) {
         ctx.drawImage(img, x, y, w, h);
         return true;
       };
-      const frameAt = (v: number) => ((Math.round(v) % count) + count) % count;
-
-      const tick = () => {
+      const tick = (now: number) => {
+        const t = introStart ? Math.min(1, (now - introStart) / INTRO_MS) : 0;
+        const base = INTRO * (1 - (1 - t) * (1 - t)); // arranca ágil y frena al final
+        target = base + progress * (count - 1 - base);
         current += (target - current) * 0.18;
-        const i = frameAt(current);
+        const i = Math.round(current);
         if (i !== shown && draw(i)) shown = i;
         requestAnimationFrame(tick);
       };
@@ -107,51 +120,33 @@ if (!reduce) {
 
       sizeCanvas();
       window.addEventListener("resize", sizeCanvas);
-      // Primero el cuadro inicial; el resto en segundo plano cuando la página ya cargó
+      // Primero los cuadros de la entrada; el resto en segundo plano cuando la página ya cargó
       load(0).then(() => {
         if (draw(0)) {
           shown = 0;
-          canvas.classList.add("is-ready");
+          canvas.classList.add("is-ready"); // la foto inicial es este mismo cuadro: no hay salto
         }
         requestAnimationFrame(tick);
-        const rest = () => {
-          for (let i = 1; i < count; i++) load(i);
-        };
-        document.readyState === "complete" ? rest() : window.addEventListener("load", rest, { once: true });
+        Promise.all(Array.from({ length: INTRO }, (_, i) => load(i + 1))).then(() => {
+          introStart = performance.now();
+          const rest = () => {
+            for (let i = INTRO + 1; i < count; i++) load(i);
+          };
+          document.readyState === "complete" ? rest() : window.addEventListener("load", rest, { once: true });
+        });
       });
 
-      let lastY = window.scrollY;
-      window.addEventListener(
-        "scroll",
-        () => {
-          const y = window.scrollY;
-          if (y <= hero.offsetHeight + 200) target += (y - lastY) / pxPerFrame;
-          lastY = y;
-        },
-        { passive: true }
-      );
-
-      gsap.to(canvas, {
-        yPercent: 14,
-        ease: "none",
-        scrollTrigger: { trigger: hero, start: "top top", end: "bottom top", scrub: true },
-      });
+      const onScroll = () => {
+        const distance = track.offsetHeight - hero.offsetHeight;
+        const p = distance > 0 ? (top - track.getBoundingClientRect().top) / distance : 0;
+        // El último 10 % del recorrido sostiene el cuadro final antes de soltar
+        progress = Math.min(1, Math.max(0, p / 0.9));
+        hero.classList.toggle("is-scrolled", progress > 0.85); // el aviso ya cumplió
+      };
+      window.addEventListener("scroll", onScroll, { passive: true });
+      window.addEventListener("resize", onScroll);
+      onScroll();
     }
-
-    // Al bajar, la foto se queda atrás y el texto se desvanece
-    if (bg) {
-      gsap.to(bg, {
-        yPercent: 14,
-        ease: "none",
-        scrollTrigger: { trigger: hero, start: "top top", end: "bottom top", scrub: true },
-      });
-    }
-    gsap.to(copy, {
-      y: -60,
-      opacity: 0.15,
-      ease: "none",
-      scrollTrigger: { trigger: hero, start: "center center", end: "bottom top", scrub: true },
-    });
   }
 
   /* ---------- Titulares de sección: palabra por palabra ---------- */

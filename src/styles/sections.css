@@ -35,10 +35,14 @@
   height: 100%;
   z-index: -2;
   opacity: 0;
-  transition: opacity .6s ease;
+  transition: opacity .25s ease;
   pointer-events: none;
 }
 .hero-frames.is-ready { opacity: 1; }
+/* Hero fijo: el recorrido extra del scroll es el que mueve la animación */
+.hero-track.is-pinned .hero { position: sticky; min-height: calc(100svh - 73px); }
+.hero-track.is-pinned::after { content: ""; display: block; height: 120svh; }
+@media (min-width: 1024px) { .hero-track.is-pinned .hero { min-height: calc(100svh - 89px); } }
 /* Velo plano para que el texto se lea sobre la foto en pantallas angostas */
 .hero::before { content: ""; position: absolute; inset: 0; z-index: -1; background: rgba(15, 15, 16, .2); }
 @media (max-width: 767px) { .hero .hero-bg { object-position: center top; } }
@@ -466,3 +470,27 @@
 .wa-float.is-hidden, .wa-float.is-yielding { opacity: 0; transform: translateY(12px); pointer-events: none; }
 .wa-label { display: none; }
 @media (min-width: 768px) { .wa-label { display: inline; } .wa-float { right: 24px; bottom: 24px; } }
+
+/* Celular: texto compacto y abajo, para dejar libre la herramienta y la viruta */
+@media (max-width: 767px) {
+  .hero#inicio { padding-bottom: 68px; }
+  #inicio .hero-copy .h1 { margin-bottom: 12px; }
+  #inicio .hero-copy .lead { font-size: 15px; line-height: 1.45; }
+  #inicio .hero-actions { margin-top: 18px; gap: 10px; }
+}
+
+/* Aviso para hacer scroll (solo cuando el hero está fijo y animado) */
+.hero-hint { display: none; }
+.hero-track.is-pinned .hero-hint {
+  display: flex; align-items: center; justify-content: center; gap: 10px;
+  position: absolute; left: 0; right: 0; bottom: 20px; margin: 0; padding-inline: 16px;
+  font-family: var(--font-label); font-size: 13px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase;
+  color: var(--yc-white); pointer-events: none; transition: opacity .3s ease;
+}
+.hero-hint svg { flex: none; color: var(--yc-red); animation: hint-down 1.4s ease-in-out infinite; }
+.hero.is-scrolled .hero-hint { opacity: 0; }
+@keyframes hint-down { 0%, 100% { transform: translateY(-3px); } 50% { transform: translateY(5px); } }
+
+@media (max-width: 767px) { .hero-track.is-pinned .hero-hint { font-size: 11px; letter-spacing: .04em; gap: 6px; white-space: nowrap; } }
+
+#inicio .btn-ghost-light:not(:hover) { background: rgba(15, 15, 16, .72); }
