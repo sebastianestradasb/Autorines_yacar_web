@@ -3,8 +3,8 @@
 import type { ImageMetadata } from "astro";
 import type { GalleryCategory } from "./content";
 
-import heroRestauracion from "../assets/ia/hero-restauracion.jpg";
-import heroCalipers from "../assets/ia/hero-calipers.jpg";
+import heroRestauracion from "../assets/fotos/hero-restauracion-real.jpg";
+import heroCalipers from "../assets/ia/hero-calipers-proceso.jpg";
 import heroReparacion from "../assets/ia/hero-reparacion.jpg";
 import heroAlineacion from "../assets/ia/hero-alineacion.jpg";
 import cardRestauracion from "../assets/fotos/servicio-restauracion.jpg";
@@ -30,6 +30,8 @@ export type ServicePage = {
     secondary?: { label: string; href: string };
     image: ImageMetadata;
     imageAlt: string;
+    shade?: boolean;
+    mobilePos?: string;
   };
   card: { text: string; cta: string; image: ImageMetadata; imageAlt: string; tone: "featured" | "light" | "dark" };
   facts: Fact[];
@@ -62,7 +64,8 @@ export const servicePages: ServicePage[] = [
       primary: "Cotizar restauración",
       secondary: { label: "Ver antes y después", href: "#trabajos" },
       image: heroRestauracion,
-      imageAlt: "",
+      imageAlt: "Rines Mercedes-Benz AMG pintados en negro brillante con contorno verde, en el taller",
+      shade: true,
     },
     card: {
       text: "Recuperamos la estética y la función de su rin, o lo dejamos a su gusto: colores, bitono y diamantado.",
@@ -169,7 +172,9 @@ export const servicePages: ServicePage[] = [
       primary: "Cotizar calipers",
       secondary: { label: "Ver trabajos", href: "#trabajos" },
       image: heroCalipers,
-      imageAlt: "",
+      imageAlt: "Técnico pintando de rojo un caliper con pistola, con el disco enmascarado y el rin desmontado",
+      shade: true,
+      mobilePos: "38% center",
     },
     card: {
       text: "Un toque deportivo para sus frenos, con colores llamativos o sobrios.",
@@ -216,7 +221,7 @@ export const servicePages: ServicePage[] = [
         eyebrow: "Color",
         title: "El color que usted imagine",
         text: "Hacemos cualquier color que usted necesite, llamativo o sobrio. Uno de nuestros coloristas profesionales, expertos en el tema, prepara y ajusta el color.",
-        cta: "Contarnos mi color",
+        cta: "Cotizar mi color",
         ctaMessage: "Hola, quiero pintar los calipers de mi vehículo. El color que tengo en mente es: ",
       },
     ],

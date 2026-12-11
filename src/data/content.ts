@@ -5,10 +5,14 @@ import audiAntes from "../assets/fotos/cmp-audi-antes.jpg";
 import audiDespues from "../assets/fotos/cmp-audi-despues.jpg";
 import mazdaAntes from "../assets/fotos/cmp-mazda-antes.jpg";
 import mazdaDespues from "../assets/fotos/cmp-mazda-despues.jpg";
-import bmwAntes from "../assets/fotos/cmp-bmw-antes.jpg";
-import bmwDespues from "../assets/fotos/cmp-bmw-despues.jpg";
+import mustangAntes from "../assets/fotos/cmp-mustang-antes3.jpg";
+import mustangDespues from "../assets/fotos/cmp-mustang-despues2.jpg";
+import bmwAntes from "../assets/fotos/cmp-bmw2-antes.jpg";
+import bmwDespues from "../assets/fotos/cmp-bmw2-despues.jpg";
 
-import caliperRojo from "../assets/fotos/caliper-rojo.jpg";
+import caliperAudi from "../assets/fotos/caliper-amarillo-audi.jpg";
+import caliperTurquesa from "../assets/fotos/caliper-turquesa-mercedes.jpg";
+import caliperRojo from "../assets/fotos/caliper-rojo-zoom.jpg";
 import caliperVerde from "../assets/fotos/caliper-verde-amg.jpg";
 import caliperRojoRinNegro from "../assets/fotos/caliper-rojo-rin-negro.jpg";
 import diamNegro from "../assets/fotos/diamantado-negro.jpg";
@@ -16,16 +20,17 @@ import diamBitono from "../assets/fotos/diamantado-bitono.jpg";
 import diamPlata from "../assets/fotos/diamantado-plata.jpg";
 import diamMercedes from "../assets/fotos/diamantado-mercedes.jpg";
 import diamMate from "../assets/fotos/diamantado-mate.jpg";
+import pinVerdeLote from "../assets/fotos/pintura-filo-verde-lote.jpg";
+import pinVerdeBrillante from "../assets/fotos/pintura-filo-verde-amg-brillante.jpg";
+import diamSatinado from "../assets/fotos/diamantado-negro-mate-satinado.jpg";
 import pinVerde from "../assets/fotos/pintura-verde-amg.jpg";
 import pinFiloRojo from "../assets/fotos/pintura-filo-rojo.jpg";
-import pinRojoNegro from "../assets/fotos/pintura-rojo-negro.jpg";
 import pinNegroBronce from "../assets/fotos/pintura-negro-bronce.jpg";
 import pinBronce from "../assets/fotos/pintura-bronce-porsche.jpg";
 import pinCupra from "../assets/fotos/pintura-negro-cupra.jpg";
 import pinBmw from "../assets/fotos/pintura-negro-bmw.jpg";
 import resPlata from "../assets/fotos/restauracion-plata.jpg";
 import resBmwMate from "../assets/fotos/restauracion-bmw-mate.jpg";
-import resBitono from "../assets/fotos/restauracion-bitono.jpg";
 
 export type ComparePair = { id: string; label: string; before: ImageMetadata; after: ImageMetadata; alt: string };
 
@@ -33,7 +38,13 @@ export type ComparePair = { id: string; label: string; before: ImageMetadata; af
 export const comparePairs: ComparePair[] = [
   { id: "audi", label: "Audi", before: audiAntes, after: audiDespues, alt: "Rin Audi" },
   { id: "mazda", label: "Mazda", before: mazdaAntes, after: mazdaDespues, alt: "Rin Mazda" },
-  { id: "bmw", label: "BMW", before: bmwAntes, after: bmwDespues, alt: "Rin BMW" },
+  { id: "bmw", label: "BMW", before: bmwAntes, after: bmwDespues, alt: "Rin BMW con borde corroído, restaurado en negro mate" },
+];
+
+// Casos de reparación (antes y después lado a lado)
+export const repairPairs: ComparePair[] = [
+  { id: "bmw", label: "BMW", before: bmwAntes, after: bmwDespues, alt: "Rin BMW con el borde corroído, restaurado en negro mate" },
+  { id: "mustang", label: "Ford Mustang", before: mustangAntes, after: mustangDespues, alt: "Rin Ford Mustang con golpes y sin pintura, repintado en negro brillante con caliper rojo" },
 ];
 
 export const trust = [
@@ -153,25 +164,28 @@ export const galleryFilters: { id: GalleryCategory | "todos"; label: string }[] 
   { id: "calipers", label: "Calipers" },
 ];
 
-export const gallery: { src: ImageMetadata; alt: string; title: string; category: GalleryCategory }[] = [
-  { src: diamBitono, alt: "Rin bitono negro con caras diamantadas", title: "Bitono", category: "diamantado" },
-  { src: caliperVerde, alt: "Rin Mercedes-Benz AMG negro con caliper y filo verdes", title: "Caliper verde", category: "calipers" },
-  { src: pinBronce, alt: "Porsche Macan con rines pintados en bronce frente al taller", title: "Pintura bronce", category: "pintura" },
-  { src: resPlata, alt: "Rin plateado restaurado en cabina", title: "Rin plata", category: "restauracion" },
-  { src: diamMercedes, alt: "Mercedes-Benz con rines negros diamantados", title: "Mercedes negro", category: "diamantado" },
-  { src: pinRojoNegro, alt: "Rin pintado en negro con acabado rojo", title: "Rojo y negro", category: "pintura" },
-  { src: caliperRojo, alt: "Rin negro con caliper rojo montado en el vehículo", title: "Caliper rojo", category: "calipers" },
-  { src: resBitono, alt: "Rin bitono restaurado montado con llanta", title: "Rin bitono", category: "restauracion" },
-  { src: diamPlata, alt: "Rin con caras diamantadas en acabado espejo", title: "Efecto espejo", category: "diamantado" },
-  { src: pinFiloRojo, alt: "Rin plateado con filo rojo en vehículo de transporte", title: "Filo rojo", category: "pintura" },
-  { src: caliperRojoRinNegro, alt: "Rin negro brillante con caliper rojo", title: "Caliper rojo 2", category: "calipers" },
-  { src: resBmwMate, alt: "Rin BMW restaurado en negro mate", title: "BMW negro mate", category: "restauracion" },
-  { src: diamMate, alt: "Rin negro mate con caras diamantadas", title: "Negro mate", category: "diamantado" },
-  { src: pinNegroBronce, alt: "Rin negro brillante con radios en bronce", title: "Radios bronce", category: "pintura" },
-  { src: pinCupra, alt: "Rin Cupra pintado en negro brillante", title: "Cupra negro", category: "pintura" },
-  { src: diamNegro, alt: "Rin negro con diamantado en los radios", title: "Radios", category: "diamantado" },
-  { src: pinVerde, alt: "Rin negro con filo verde personalizado", title: "Filo verde", category: "pintura" },
-  { src: pinBmw, alt: "BMW con rines pintados en negro", title: "BMW pintado", category: "pintura" },
+export const gallery: { src: ImageMetadata; alt: string; title: string; category: GalleryCategory; soloGaleria?: boolean }[] = [
+  { src: diamBitono, alt: "Rin bitono negro con caras diamantadas", title: "Diamantado negro y plata", category: "diamantado" },
+  { src: pinVerdeLote, alt: "Rines AMG negros con contorno verde pintados en el taller", title: "Contorno verde en rines AMG", category: "pintura" },
+  { src: caliperVerde, alt: "Rin Mercedes-Benz AMG negro con caliper y contorno verde", title: "Calipers verdes en AMG", category: "calipers", soloGaleria: true },
+  { src: pinBronce, alt: "Porsche Macan con rines pintados en bronce frente al taller", title: "Rines bronce en Porsche", category: "pintura" },
+  { src: pinVerdeBrillante, alt: "Rin AMG negro brillante con contorno verde y emblema pintado", title: "Negro brillante y contorno verde", category: "pintura" },
+  { src: diamMercedes, alt: "Vehículo blanco con rines diamantados en negro y plata", title: "Diamantado ya montado", category: "diamantado" },
+  { src: diamSatinado, alt: "Rin de seis radios en negro mate con caras diamantadas", title: "Negro mate y plata diamantada", category: "diamantado" },
+  { src: caliperTurquesa, alt: "Rin Mercedes-Benz AMG negro con contorno y caliper turquesa", title: "Calipers turquesa en AMG", category: "calipers" },
+  { src: caliperRojo, alt: "Rin negro con caliper rojo montado en el vehículo", title: "Calipers rojos, rin negro", category: "calipers" },
+  { src: caliperAudi, alt: "Rin Audi diamantado en negro con caliper amarillo", title: "Calipers amarillos en Audi", category: "calipers" },
+  { src: diamPlata, alt: "Rin con caras diamantadas en acabado espejo", title: "Diamantado acabado espejo", category: "diamantado" },
+  { src: resPlata, alt: "Rin plateado restaurado en cabina", title: "Restauración en plata", category: "restauracion" },
+  { src: pinFiloRojo, alt: "Rin plateado con contorno rojo en vehículo de transporte", title: "Contorno rojo en rin plateado", category: "pintura" },
+  { src: caliperRojoRinNegro, alt: "Rin negro brillante con caliper rojo", title: "Rin negro con calipers rojos", category: "calipers" },
+  { src: resBmwMate, alt: "Rin BMW restaurado en negro mate", title: "BMW en negro mate", category: "restauracion" },
+  { src: diamMate, alt: "Rin negro mate con caras diamantadas", title: "Diamantado sobre negro mate", category: "diamantado" },
+  { src: pinNegroBronce, alt: "Rin negro brillante con radios en bronce", title: "Negro brillante y bronce", category: "pintura" },
+  { src: pinCupra, alt: "Rin Cupra pintado en negro brillante", title: "Cupra en negro brillante", category: "pintura" },
+  { src: diamNegro, alt: "Rin negro con diamantado en los radios", title: "Radios diamantados", category: "diamantado" },
+  { src: pinVerde, alt: "Rin negro con contorno verde personalizado", title: "Contorno verde en rin negro", category: "pintura" },
+  { src: pinBmw, alt: "BMW con rines pintados en negro", title: "BMW con rines negros", category: "pintura" },
 ];
 
 export const brands = ["Mazda", "Mercedes-Benz", "BMW", "Renault", "Nissan", "Toyota", "Chevrolet", "Kia", "Hyundai", "Ford", "Audi", "Volkswagen", "Honda", "Land Rover", "Jeep", "Porsche", "Volvo", "Mitsubishi", "Suzuki", "Lexus"];

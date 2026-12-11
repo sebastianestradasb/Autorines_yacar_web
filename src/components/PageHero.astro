@@ -11,13 +11,15 @@ interface Props {
   image: ImageMetadata;
   imageAlt?: string;
   position?: string; // object-position de la foto
+  mobilePos?: string; // object-position en celular (solo con shade)
+  shade?: boolean; // oscurece el lado del texto (para fotos claras)
   primary?: { label: string; href: string; external?: boolean };
   secondary?: { label: string; href: string };
 }
-const { label, title, text, image, imageAlt = "", position = "center", primary, secondary } = Astro.props;
+const { label, title, text, image, imageAlt = "", position = "center", shade = false, mobilePos = "center center", primary, secondary } = Astro.props;
 ---
 
-<section class="hero hero--page" aria-labelledby="hero-title" style={`--pos: ${position}`}>
+<section class:list={["hero hero--page", { "hero--shade": shade }]} aria-labelledby="hero-title" style={`--pos: ${position}; --mpos: ${mobilePos}`}>
   <Picture src={image} alt={imageAlt} formats={["avif", "webp"]} widths={[800, 1200, 1600, 2000]} sizes="100vw" loading="eager" fetchpriority="high" class="hero-bg" />
   <div class="container hero-grid">
     <div class="hero-copy">

@@ -6,6 +6,8 @@ import { gallery, galleryFilters, type GalleryCategory } from "../data/content";
 import { galleryGroups } from "../data/pages";
 import { whatsappUrl } from "../data/site";
 import Comparador from "./Comparador.astro";
+import AntesDespuesPar from "./AntesDespuesPar.astro";
+import { repairPairs } from "../data/content";
 
 interface Props {
   eyebrow?: string;
@@ -15,6 +17,7 @@ interface Props {
   limit?: number;
   showFilters?: boolean;
   showComparador?: boolean;
+  casos?: boolean; // casos de reparación lado a lado, en vez del deslizador
   elastic?: boolean; // acordeón elástico (Inicio)
   perspective?: boolean; // carrusel en perspectiva en vez de la cuadrícula (Inicio)
   grouped?: boolean; // bloques por servicio con título y enlace (página Galería)
@@ -28,6 +31,7 @@ const {
   limit,
   showFilters = true,
   showComparador = true,
+  casos = false,
   grouped = false,
   elastic = false,
   perspective = false,
@@ -39,7 +43,8 @@ const {
   },
 } = Astro.props;
 
-const pool = categories ? gallery.filter((g) => categories.includes(g.category)) : gallery;
+const pairOnly = casos;
+const pool = categories ? gallery.filter((g) => categories.includes(g.category) && !g.soloGaleria) : gallery;
 const picked = limit ? pool.slice(0, limit) : pool;
 const items = await Promise.all(
   picked.map(async (item) => ({ ...item, large: await getImage({ src: item.src, width: 1400, format: "webp" }) }))
@@ -51,7 +56,7 @@ const groups = galleryGroups.filter((g) => items.some((i) => i.category === g.id
 
 <section class="trabajos" id="trabajos" aria-labelledby="trabajos-title" data-grouped={grouped ? "true" : undefined}>
   <div class="container">
-    <div class:list={["trabajos-top", { "trabajos-top-solo": !showComparador }]}>
+    <div class:list={["trabajos-top", { "trabajos-top-solo": !showComparador, "trabajos-top-par": casos }]}>
       <div class="trabajos-head">
         <p class="eyebrow">{eyebrow}</p>
         <h2 class="h2" id="trabajos-title">{title}</h2>
@@ -59,7 +64,11 @@ const groups = galleryGroups.filter((g) => items.some((i) => i.category === g.id
       </div>
       {showComparador && (
         <div class="trabajos-cmp">
-          <Comparador />
+          {casos ? (
+            <div class="casos">
+              {repairPairs.map((c) => <AntesDespuesPar before={c.before} after={c.after} alt={c.alt} caption={c.label} />)}
+            </div>
+          ) : <Comparador />}
         </div>
       )}
     </div>
@@ -82,7 +91,7 @@ const groups = galleryGroups.filter((g) => items.some((i) => i.category === g.id
       </div>
     )}
 
-    {grouped ? (
+    {pairOnly ? null : grouped ? (
       <div class="g-groups">
         {groups.map((g) => (
           <div class="g-group" data-cat={g.id}>
@@ -203,6 +212,13 @@ const groups = galleryGroups.filter((g) => items.some((i) => i.category === g.id
   }
   .trabajos-head .h2 { margin-bottom: 20px; }
   .trabajos-top-solo { grid-template-columns: 1fr !important; }
+  .trabajos-top-par { margin-bottom: 0; }
+  .casos { display: grid; gap: 32px; }
+  @media (min-width: 960px) {
+    .trabajos-top-par { grid-template-columns: 1fr; gap: 40px; }
+    .trabajos-top-par .trabajos-cmp { max-width: none; justify-self: stretch; }
+    .casos { grid-template-columns: 1fr 1fr; gap: clamp(32px, 4vw, 64px); }
+  }
 
   /* Bloques por servicio (página Galería) */
   .g-groups { display: grid; gap: 56px; }

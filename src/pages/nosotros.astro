@@ -9,7 +9,8 @@ import TrustStrip from "../components/TrustStrip.astro";
 import Audiences from "../components/Audiences.astro";
 import CtaBand from "../components/CtaBand.astro";
 import heroNosotros from "../assets/ia/hero-nosotros.jpg";
-import sala from "../assets/fotos/taller-sala.jpg";
+import fachadaAerea from "../assets/fotos/taller-fachada-aerea.jpg";
+import EquipoFotos from "../components/EquipoFotos.astro";
 import { aboutMachines } from "../data/pages";
 import { site, whatsappUrl } from "../data/site";
 ---
@@ -37,9 +38,11 @@ import { site, whatsappUrl } from "../data/site";
     title="Una empresa familiar de 20 personas"
     text="Aplicamos nuestros años de experiencia a cada colaborador del taller. Hay un colorista con más de 20 años de experiencia en preparación y ajuste de colores."
     tags={["Responsabilidad", "Honradez", "Sinceridad"]}
-    image={sala}
-    imageAlt="Sala de espera del taller Autorines Yacar"
+    image={fachadaAerea}
+    imageAlt="Vista aérea de la fachada del taller Autorines Yacar sobre la Calle 63"
   />
+
+  <EquipoFotos />
 
   <Maquinaria items={aboutMachines} />
 

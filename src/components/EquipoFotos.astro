@@ -1,0 +1,37 @@
+---
+// Tres fotos del equipo trabajando en el taller
+import { Picture } from "astro:assets";
+import lijado from "../assets/fotos/equipo-lijado.jpg";
+import detalle from "../assets/fotos/equipo-detalle.jpg";
+import pintura from "../assets/fotos/equipo-pintura.jpg";
+
+const fotos = [
+  { src: lijado, alt: "Técnico del taller lijando un rin con lijadora orbital", pos: "50% 30%" },
+  { src: detalle, alt: "Técnico del taller puliendo a mano el borde de un rin", pos: "50% 50%" },
+  { src: pintura, alt: "Pintor aplicando base blanca a un rin dentro de la cabina de pintura", pos: "45% 50%" },
+];
+---
+
+<section class="equipo-fotos" aria-labelledby="equipo-fotos-title">
+  <div class="container">
+    <p class="eyebrow">En el taller</p>
+    <h2 class="h2" id="equipo-fotos-title">Cada rin pasa por manos que conocen el oficio</h2>
+    <div class="equipo-grid">
+      {fotos.map((f) => (
+        <figure>
+          <Picture src={f.src} alt={f.alt} formats={["avif", "webp"]} widths={[500, 800, 1200]} sizes="(min-width: 960px) 30vw, 100vw" loading="lazy" style={`object-position: ${f.pos}`} />
+        </figure>
+      ))}
+    </div>
+  </div>
+</section>
+
+<style>
+  .equipo-fotos { padding: clamp(56px, 8vw, 104px) 0; background: var(--bg, #eff0f2); }
+  .equipo-grid { display: grid; gap: 12px; margin-top: clamp(28px, 4vw, 48px); }
+  figure { margin: 0; aspect-ratio: 4 / 5; overflow: hidden; background: #1a1a1c; }
+  figure :global(img) { width: 100%; height: 100%; object-fit: cover; display: block; }
+  @media (min-width: 960px) {
+    .equipo-grid { grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  }
+</style>

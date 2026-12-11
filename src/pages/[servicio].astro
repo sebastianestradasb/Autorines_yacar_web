@@ -34,6 +34,8 @@ const showForm = page.slug !== "alineacion-y-balanceo";
     text={page.hero.text}
     image={page.hero.image}
     imageAlt={page.hero.imageAlt}
+    shade={page.hero.shade}
+    mobilePos={page.hero.mobilePos}
     position="right center"
     primary={{ label: page.hero.primary, href: wa, external: true }}
     secondary={page.hero.secondary}
@@ -53,7 +55,7 @@ const showForm = page.slug !== "alineacion-y-balanceo";
       text={ex.text}
       tone={i === 0 && isRestauracion ? "dark" : "red"}
       image={i === 0 && isRestauracion ? rinesAcabados : undefined}
-      imageAlt="Cuatro rines con acabados distintos: negro con caras diamantadas, negro mate bitono, gris con filo rojo y blanco con radios negros"
+      imageAlt="Cuatro rines con acabados distintos: negro con caras diamantadas, negro mate bitono, gris con contorno rojo y blanco con radios negros"
       tags={i === 0 && isRestauracion ? ["Colores", "Bitono", "Diamantado de fábrica", "Diseños a la medida"] : undefined}
       cta={ex.cta ? (ex.ctaMessage ? { label: ex.cta, href: whatsappUrl(ex.ctaMessage), external: true } : { label: ex.cta, href: "/galeria" }) : undefined}
     />
@@ -76,6 +78,7 @@ const showForm = page.slug !== "alineacion-y-balanceo";
       limit={8}
       showFilters={false}
       showComparador={page.slug !== "pintura-de-calipers"}
+      casos={page.slug === "reparacion-de-rines"}
       cta={{ title: "Vea todos los trabajos del taller", label: "Ver toda la galería", href: "/galeria" }}
     />
   )}
