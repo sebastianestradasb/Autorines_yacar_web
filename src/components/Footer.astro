@@ -44,7 +44,13 @@ const company = [
     </div>
   </div>
   <div class="container footer-legal">
-    <p class="data">© {year} Autorines Yacar. Todos los derechos reservados. · Sitio por LOGYC Studio</p>
+    <p class="data">© {year} Autorines Yacar. Todos los derechos reservados.</p>
+    <p class="data footer-credit">
+      Sitio web creado por
+      <a class="logyc" href="https://www.logycstudio.com" target="_blank" rel="noopener noreferrer">
+        <img src="/brand/logyc-studio.webp" alt="Logyc Studio" width="792" height="96" loading="lazy" decoding="async" />
+      </a>
+    </p>
   </div>
 </footer>
 
@@ -62,7 +68,28 @@ const company = [
   .social a { color: var(--yc-white); text-decoration: none; font-family: var(--font-display); font-stretch: 112%; font-weight: 600; font-size: 13px; letter-spacing: .08em; text-transform: uppercase; }
   .social a:hover { text-decoration: underline; text-decoration-color: var(--yc-red); text-decoration-thickness: 2px; }
   .footer-legal { border-top: 1px solid var(--yc-line-dark); margin-top: 48px; padding-top: 20px; }
+  .footer-legal { display: grid; gap: 4px 24px; align-items: center; }
   .footer-legal p { margin: 0; font-size: 12px; color: var(--yc-steel); }
-  @media (min-width: 768px) { .footer-grid { grid-template-columns: repeat(2, 1fr); } }
+  /* Crédito de la agencia: su logo, con un destello que recorre la forma de las letras */
+  .footer-credit { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; }
+  .footer-legal .logyc { position: relative; display: inline-block; padding-block: 13px; text-decoration: none; transition: transform .25s ease, filter .25s ease; }
+  .logyc img { display: block; width: auto; height: 18px; }
+  .footer-legal .logyc:hover { transform: translateY(-1px); filter: drop-shadow(0 0 8px rgb(175 252 48 / .65)); }
+  .footer-legal .logyc:focus-visible { outline-color: #affc30; }
+  @media (prefers-reduced-motion: no-preference) {
+    .logyc::after {
+      content: "";
+      position: absolute;
+      inset: 13px 0;
+      background: linear-gradient(100deg, transparent 40%, #affc30 46%, #fff 50%, #affc30 54%, transparent 60%) 100% 0 / 300% 100% no-repeat;
+      -webkit-mask: url("/brand/logyc-studio.webp") center / 100% 100% no-repeat;
+      mask: url("/brand/logyc-studio.webp") center / 100% 100% no-repeat;
+      animation: logyc-shine 4s ease-in-out infinite;
+      pointer-events: none;
+    }
+    .logyc:hover::after { animation-duration: 1.4s; }
+    @keyframes logyc-shine { 0%, 50% { background-position: 100% 0; } 100% { background-position: 0% 0; } }
+  }
+  @media (min-width: 768px) { .footer-grid { grid-template-columns: repeat(2, 1fr); } .footer-legal { grid-template-columns: 1fr auto; } }
   @media (min-width: 1100px) { .footer-grid { grid-template-columns: 1.4fr 1fr 0.7fr 1fr; gap: 56px; } }
 </style>

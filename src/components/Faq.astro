@@ -5,16 +5,18 @@ interface Props {
   eyebrow?: string;
   title?: string;
   lead?: string;
+  dark?: boolean;
 }
 const {
   items,
   eyebrow = "Preguntas frecuentes",
   title = "Lo que más nos preguntan",
   lead = "¿Tiene otra duda? Escríbanos y le respondemos por WhatsApp.",
+  dark = false,
 } = Astro.props;
 ---
 
-<section class="faq" id="preguntas" aria-labelledby="faq-title">
+<section class:list={["faq", { "faq-dark": dark }]} id="preguntas" aria-labelledby="faq-title">
   <div class="container faq-grid">
     <div class="faq-head">
       <p class="eyebrow">{eyebrow}</p>

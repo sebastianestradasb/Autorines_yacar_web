@@ -7,18 +7,6 @@ const isActive = (item: { href: string; children?: { href: string }[] }) =>
   item.children ? item.children.some((c) => c.href === path) : item.href === path;
 const { waMessage } = Astro.props as { waMessage?: string };
 
-// Rueda de fondo del menú móvil: 10 radios torcidos y anillo de labrado
-const C = 200;
-const p = (deg: number, r: number) => {
-  const a = ((deg - 90) * Math.PI) / 180;
-  return `${(C + r * Math.cos(a)).toFixed(1)} ${(C + r * Math.sin(a)).toFixed(1)}`;
-};
-const spokes = Array.from({ length: 10 }, (_, i) => i * 36).map(
-  (a) => `M${p(a - 4, 50)} Q${p(a + 3, 110)} ${p(a + 14, 160)} L${p(a + 24, 160)} Q${p(a + 13, 106)} ${p(a + 4, 50)}Z`
-);
-const tread = Array.from({ length: 48 }, (_, i) => i * 7.5).map(
-  (a) => `M${p(a - 1.6, 196)} L${p(a + 1.6, 196)} L${p(a + 1.2, 184)} L${p(a - 1.2, 184)}Z`
-);
 ---
 
 <header class="header" data-header>
@@ -31,15 +19,7 @@ const tread = Array.from({ length: 48 }, (_, i) => i * 7.5).map(
       <div class="nav-bg" aria-hidden="true">
         <span class="nav-glow"></span>
         <span class="nav-glow nav-glow-2"></span>
-        <svg class="nav-wheel" viewBox="0 0 400 400" fill="none">
-          <circle cx="200" cy="200" r="196" />
-          <circle cx="200" cy="200" r="172" />
-          {tread.map((d) => <path d={d} class="nw-tread" />)}
-          <circle cx="200" cy="200" r="162" class="nw-lip" />
-          {spokes.map((d) => <path d={d} class="nw-spoke" />)}
-          <circle cx="200" cy="200" r="50" />
-          <circle cx="200" cy="200" r="16" class="nw-cap" />
-        </svg>
+        <img class="nav-wheel" src="/brand/rin-menu.webp" alt="" width="900" height="900" decoding="async" />
       </div>
       <ul class="nav-list">
         {nav.map((item, i) => (
@@ -200,20 +180,16 @@ const tread = Array.from({ length: 48 }, (_, i) => i * 7.5).map(
     animation-duration: 12s;
     animation-direction: alternate-reverse;
   }
+  /* Rin de aluminio con sus colores originales, girando sobre el resplandor rojo del fondo */
   .nav-wheel {
     position: absolute;
     width: 150vw;
     max-width: 720px;
     right: -55vw;
     bottom: -40vw;
-    opacity: .45;
+    opacity: .5;
     animation: wheel-spin 28s linear infinite;
   }
-  .nav-wheel circle, .nav-wheel path { stroke: var(--yc-red); stroke-width: 1.2; vector-effect: non-scaling-stroke; }
-  .nav-wheel .nw-tread { fill: rgba(225, 15, 26, .35); stroke-width: .6; }
-  .nav-wheel .nw-spoke { fill: rgba(225, 15, 26, .12); }
-  .nav-wheel .nw-lip { stroke-width: 2.2; }
-  .nav-wheel .nw-cap { fill: var(--yc-red); }
 
   @keyframes glow-drift {
     0% { transform: translate(0, 0) scale(1); }

@@ -420,6 +420,15 @@
 .faq-item[open] summary { color: var(--yc-black); }
 .faq-answer { overflow: hidden; }
 .faq-item p { margin: 0 0 24px; color: var(--yc-body); max-width: 62ch; }
+/* Versión oscura (Inicio) */
+.faq-dark { background: var(--yc-black); color: var(--yc-white); border-top-color: var(--yc-line-dark); border-bottom: 4px solid var(--yc-red); }
+.faq-dark .eyebrow { color: var(--yc-steel); }
+.faq-dark .h2 { color: var(--yc-red); }
+.faq-dark .lead, .faq-dark .faq-item p { color: var(--yc-silver); }
+.faq-dark .faq-list { border-top-color: var(--yc-white); }
+.faq-dark .faq-item { border-bottom-color: var(--yc-line-dark); }
+.faq-dark .faq-item summary:hover { color: var(--yc-red); }
+.faq-dark .faq-item[open] summary { color: var(--yc-white); }
 @media (min-width: 1024px) {
   .faq-grid { grid-template-columns: 5fr 7fr; gap: 64px; }
   .faq-head { position: sticky; top: 120px; align-self: start; }
