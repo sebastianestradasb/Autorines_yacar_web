@@ -378,8 +378,8 @@
 .clientes .section-head .btn { margin-top: 8px; }
 .audiences { list-style: none; margin: 0; padding: 0; display: grid; gap: 0; border: 1px solid var(--yc-line); background: var(--yc-white); }
 .audiences li { padding: 28px; border-bottom: 1px solid var(--yc-line); transition: background-color .35s ease, color .35s ease; }
-.audiences li:hover { background: var(--yc-black); color: var(--yc-white); }
-.audiences li:hover p { color: var(--yc-silver); }
+.audiences li:hover { background: var(--yc-red); color: var(--yc-white); }
+.audiences li:hover p { color: rgba(255, 255, 255, .88); }
 .audiences p { transition: color .35s ease; }
 .audiences li:last-child { border-bottom: 0; }
 .audiences p { margin: 10px 0 0; color: var(--yc-body); font-size: 15px; }

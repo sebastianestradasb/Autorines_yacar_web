@@ -1,12 +1,12 @@
 // Contenido de la landing (fuente: Autorines Yacar - Copy Landing Page.md)
 import type { ImageMetadata } from "astro";
 
-import audiAntes from "../assets/fotos/audi-antes.jpg";
-import audiDespues from "../assets/fotos/audi-despues.jpg";
-import mazdaAntes from "../assets/fotos/mazda-antes.jpg";
-import mazdaDespues from "../assets/fotos/mazda-despues.jpg";
-import bmwAntes from "../assets/fotos/bmw-antes.jpg";
-import bmwDespues from "../assets/fotos/bmw-despues.jpg";
+import audiAntes from "../assets/fotos/cmp-audi-antes.jpg";
+import audiDespues from "../assets/fotos/cmp-audi-despues.jpg";
+import mazdaAntes from "../assets/fotos/cmp-mazda-antes.jpg";
+import mazdaDespues from "../assets/fotos/cmp-mazda-despues.jpg";
+import bmwAntes from "../assets/fotos/cmp-bmw-antes.jpg";
+import bmwDespues from "../assets/fotos/cmp-bmw-despues.jpg";
 
 import caliperRojo from "../assets/fotos/caliper-rojo.jpg";
 import caliperVerde from "../assets/fotos/caliper-verde-amg.jpg";

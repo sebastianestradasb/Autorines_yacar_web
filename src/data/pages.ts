@@ -7,10 +7,10 @@ import heroRestauracion from "../assets/ia/hero-restauracion.jpg";
 import heroCalipers from "../assets/ia/hero-calipers.jpg";
 import heroReparacion from "../assets/ia/hero-reparacion.jpg";
 import heroAlineacion from "../assets/ia/hero-alineacion.jpg";
-import cardRestauracion from "../assets/fotos/audi-despues.jpg";
-import cardCalipers from "../assets/fotos/caliper-verde-amg.jpg";
-import cardReparacion from "../assets/fotos/maquina-cnc.jpg";
-import cardAlineacion from "../assets/fotos/taller-interior.jpg";
+import cardRestauracion from "../assets/fotos/servicio-restauracion.jpg";
+import cardCalipers from "../assets/fotos/servicio-calipers.jpg";
+import cardReparacion from "../assets/fotos/servicio-reparacion.jpg";
+import cardAlineacion from "../assets/fotos/servicio-alineacion.jpg";
 
 export type Step = { title: string; text: string };
 export type Faq = { q: string; a: string };
