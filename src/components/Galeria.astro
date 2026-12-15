@@ -44,7 +44,9 @@ const {
 } = Astro.props;
 
 const pairOnly = casos;
-const pool = categories ? gallery.filter((g) => categories.includes(g.category) && !g.soloGaleria) : gallery;
+// Las fotos "soloGaleria" se ven en /galeria, pero no en las vistas previas (Inicio y servicios)
+const preview = Boolean(categories || limit);
+const pool = gallery.filter((g) => (!categories || categories.includes(g.category)) && !(preview && g.soloGaleria));
 const picked = limit ? pool.slice(0, limit) : pool;
 const items = await Promise.all(
   picked.map(async (item) => ({ ...item, large: await getImage({ src: item.src, width: 1400, format: "webp" }) }))

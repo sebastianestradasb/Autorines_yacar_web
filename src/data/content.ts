@@ -172,7 +172,7 @@ export const gallery: { src: ImageMetadata; alt: string; title: string; category
   { src: pinVerdeBrillante, alt: "Rin AMG negro brillante con contorno verde y emblema pintado", title: "Negro brillante y contorno verde", category: "pintura" },
   { src: diamMercedes, alt: "Vehículo blanco con rines diamantados en negro y plata", title: "Diamantado ya montado", category: "diamantado" },
   { src: diamSatinado, alt: "Rin de seis radios en negro mate con caras diamantadas", title: "Negro mate y plata diamantada", category: "diamantado" },
-  { src: caliperTurquesa, alt: "Rin Mercedes-Benz AMG negro con contorno y caliper turquesa", title: "Calipers turquesa en AMG", category: "calipers" },
+  { src: caliperTurquesa, alt: "Rin Mercedes-Benz AMG negro con contorno y caliper verde", title: "Calipers verdes AMG", category: "calipers" },
   { src: caliperRojo, alt: "Rin negro con caliper rojo montado en el vehículo", title: "Calipers rojos, rin negro", category: "calipers" },
   { src: caliperAudi, alt: "Rin Audi diamantado en negro con caliper amarillo", title: "Calipers amarillos en Audi", category: "calipers" },
   { src: diamPlata, alt: "Rin con caras diamantadas en acabado espejo", title: "Diamantado acabado espejo", category: "diamantado" },
