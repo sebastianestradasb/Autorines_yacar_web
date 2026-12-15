@@ -11,6 +11,14 @@
   .hero--page .hero-bg { object-position: var(--pos, center); }
 }
 
+/* Foto despejada: en celular y tablet va arriba y el texto debajo; en escritorio el velo solo cubre el lado del texto */
+.hero--page.hero--split::before { background: linear-gradient(90deg, #0a0a0b 0%, rgba(10, 10, 11, .75) 34%, rgba(10, 10, 11, .12) 58%, rgba(10, 10, 11, 0) 100%); }
+@media (max-width: 959px) {
+  .hero--split { --foto: clamp(230px, 38svh, 460px); min-height: 0; padding-block: calc(var(--foto) - 12px) 40px; background: #0a0a0b; }
+  .hero--split .hero-bg, .hero--split picture:has(.hero-bg) { height: var(--foto); bottom: auto; }
+  .hero--page.hero--split::before { height: calc(var(--foto) + 2px); bottom: auto; background: linear-gradient(180deg, rgba(10, 10, 11, 0) 60%, #0a0a0b 97%); }
+}
+
 /* ---------- Franja de llamado ---------- */
 .cta-actions { display: flex; flex-wrap: wrap; gap: 12px; }
 
