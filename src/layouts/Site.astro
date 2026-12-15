@@ -10,12 +10,13 @@ interface Props {
   title: string;
   description: string;
   wa?: string; // mensaje de WhatsApp de la página
+  noindex?: boolean;
   ctaBand?: boolean; // franja "¿Sus rines tienen golpes...?" antes del pie
 }
-const { title, description, wa, ctaBand = true } = Astro.props;
+const { title, description, wa, noindex, ctaBand = true } = Astro.props;
 ---
 
-<Base title={title} description={description}>
+<Base title={title} description={description} noindex={noindex}>
   <a class="skip" href="#contenido">Saltar al contenido</a>
   <Header waMessage={wa} />
   <main id="contenido">

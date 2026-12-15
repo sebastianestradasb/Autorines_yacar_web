@@ -52,7 +52,7 @@ export const servicePages: ServicePage[] = [
     slug: "restauracion-de-rines",
     name: "Restauración y personalización",
     seo: {
-      title: "Restauración de Rines en Bogotá | Autorines Yacar",
+      title: "Restauración y Personalización de Rines | Autorines Yacar",
       description:
         'Restauramos y personalizamos rines de aluminio de 13" a 22" en Bogotá. Rectificación, soldadura TIG, diamantado CNC y pintura. Garantía de 1 año.',
     },

@@ -62,11 +62,16 @@ const company = [
   .footer-title { margin: 0 0 14px; font-size: 12px; letter-spacing: .1em; text-transform: uppercase; color: var(--yc-steel); }
   .footer-title-gap { margin-top: 24px; }
   .footer-col ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; font-size: 15px; }
-  .footer-col a { color: var(--yc-silver); text-decoration: none; }
+  .footer-col a { display: inline-block; color: var(--yc-silver); text-decoration: none; }
   .footer-col a:hover { color: var(--yc-white); text-decoration: underline; text-decoration-color: var(--yc-red); text-decoration-thickness: 2px; }
   .social { list-style: none; margin: 0; padding: 0; display: flex; gap: 20px; }
   .social a { color: var(--yc-white); text-decoration: none; font-family: var(--font-display); font-stretch: 112%; font-weight: 600; font-size: 13px; letter-spacing: .08em; text-transform: uppercase; }
   .social a:hover { text-decoration: underline; text-decoration-color: var(--yc-red); text-decoration-thickness: 2px; }
+  /* Pantallas táctiles: enlaces con alto suficiente para el dedo */
+  @media (pointer: coarse), (max-width: 767px) {
+    .footer-col ul { gap: 0; }
+    .footer-col a, .social a { display: inline-block; padding-block: 11px; }
+  }
   .footer-legal { border-top: 1px solid var(--yc-line-dark); margin-top: 48px; padding-top: 20px; }
   .footer-legal { display: grid; gap: 4px 24px; align-items: center; }
   .footer-legal p { margin: 0; font-size: 12px; color: var(--yc-steel); }
