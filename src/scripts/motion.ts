@@ -81,10 +81,14 @@ if (!reduce) {
 
       const sizeCanvas = () => {
         const dpr = Math.min(window.devicePixelRatio || 1, 2);
-        canvas.width = Math.round(canvas.clientWidth * dpr);
-        canvas.height = Math.round(canvas.clientHeight * dpr);
-        ctx.imageSmoothingQuality = "high";
-        shown = -1;
+        const w = Math.round(canvas.clientWidth * dpr);
+        const h = Math.round(canvas.clientHeight * dpr);
+        if (w !== canvas.width || h !== canvas.height) {
+          canvas.width = w; // cambiar la medida borra el lienzo: se repinta enseguida
+          canvas.height = h;
+          ctx.imageSmoothingQuality = "high";
+          if (shown >= 0) draw(shown);
+        }
         const header = document.querySelector<HTMLElement>("header")?.offsetHeight || 0;
         // Si el hero es más alto que la pantalla, se fija cuando ya se ve completo
         top = Math.min(header, window.innerHeight - hero.offsetHeight);
@@ -123,6 +127,12 @@ if (!reduce) {
 
       sizeCanvas();
       window.addEventListener("resize", sizeCanvas);
+      // El alto del hero puede cambiar sin que la ventana avise (barra del navegador en iPhone,
+      // carga de fuentes). Sin esto, el dibujo se ve alargado hasta el primer scroll.
+      new ResizeObserver(() => {
+        sizeCanvas();
+        onScroll();
+      }).observe(canvas);
       // Primero los cuadros de la entrada; el resto en segundo plano cuando la página ya cargó
       load(0).then(() => {
         if (draw(0)) {
