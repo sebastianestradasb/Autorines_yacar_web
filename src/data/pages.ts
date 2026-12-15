@@ -422,13 +422,6 @@ export const contactFaqs: Faq[] = [
 ];
 
 /* ---------- Nosotros ---------- */
-export const aboutHistory = [
-  "Autorines Yacar nació en 2003 por iniciativa de Fredy Chávez, quien a sus 24 años empezó con un pequeño negocio de llantas de segunda.",
-  "En 2002 había empezado una amistad y un aprendizaje con una de las primeras empresas en Colombia dedicadas a la reparación y el diamantado de rines. Ese acercamiento despertó el interés por este oficio, que poco a poco fuimos implementando en el taller.",
-  "En los primeros años, los rines se reparaban con maquinaria y herramientas muy básicas. La experiencia y el aprendizaje en el taller nos permitieron crecer y especializarnos.",
-  "Hoy, Autorines Yacar es el resultado de más de dos décadas de trabajo, aprendizaje e innovación: un taller especializado en reparación, restauración y personalización de rines.",
-];
-
 export const aboutMachines: Feature[] = [
   { title: "Rectificadora hidráulica", text: "Devuelve al rin los parámetros con los que salió de fábrica." },
   { title: "Soldadura TIG de alta frecuencia", text: "Repara fisuras con el mismo material del rin, con la misma calidad y resistencia." },

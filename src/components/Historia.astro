@@ -1,34 +1,212 @@
 ---
+// Historia del taller: una pantalla fija en la que el año rueda como un odómetro con el scroll,
+// la foto cambia con un barrido circular (el mismo del rin del Inicio) y pasa de blanco y negro a color.
+// Sin movimiento (o sin JS) se ve como una lista normal. Lógica en src/scripts/historia.ts
 import { Picture } from "astro:assets";
-import equipo from "../assets/fotos/equipo-taller.jpg";
+import foto2003 from "../assets/fotos/historia-2003.jpg";
+import foto2016 from "../assets/fotos/historia-2016.jpg";
+import foto2018 from "../assets/fotos/maquina-cnc.jpg";
+import fotoHoy from "../assets/fotos/equipo-taller.jpg";
 import { timeline } from "../data/content";
-import { aboutHistory } from "../data/pages";
+
+const fotos = [
+  { src: foto2003, alt: "Rines y llantas usadas apiladas en el taller", pos: "50% 72%" },
+  { src: foto2016, alt: "Cara de un rin recién pasada por el torno", pos: "50% 30%" },
+  { src: foto2018, alt: "Torno CNC de Autorines Yacar", pos: "58% 50%" },
+  { src: fotoHoy, alt: "El equipo de Autorines Yacar reunido en el taller, frente a la pared de rines", pos: "50% 70%" },
+];
+// Cada columna del odómetro lleva el carácter de cada etapa; si no cambia, la columna no se mueve
+const chars = timeline.map((t) => t.year.toUpperCase().padEnd(4, " ").split(""));
+const cols = [0, 1, 2, 3].map((c) => chars.map((y) => y[c]));
 ---
 
-<section class="historia" id="historia" aria-labelledby="historia-title">
-  <div class="container">
-    <header class="historia-head">
-      <p class="eyebrow eyebrow-dark">Nuestra historia</p>
-      <h2 class="h2" id="historia-title">De un pequeño negocio a un taller especializado</h2>
-    </header>
-
-    <div class="historia-grid">
-      <div class="historia-copy">
-        {aboutHistory.map((p) => <p>{p}</p>)}
-        <p class="values"><span>Responsabilidad</span><span>Honradez</span><span>Sinceridad</span></p>
+<section class="hist" id="historia" aria-labelledby="historia-title" data-historia>
+  <div class="hist-track">
+    <div class="hist-stage">
+      <div class="hist-visual">
+        {fotos.map((f, i) => (
+          <div class="hist-layer" data-layer={i}>
+            <Picture src={f.src} alt={f.alt} formats={["avif", "webp"]} widths={[600, 900, 1300, 1800]} sizes="(min-width: 900px) 60vw, 100vw" loading="lazy" style={`object-position: ${f.pos}`} />
+          </div>
+        ))}
       </div>
-      <figure class="historia-equipo">
-        <Picture src={equipo} alt="El equipo de Autorines Yacar reunido en el taller frente a la pared de rines" formats={["avif", "webp"]} widths={[600, 900, 1200, 1600]} sizes="(min-width: 1024px) 56vw, 100vw" loading="lazy" />
-      </figure>
-    </div>
 
-    <ol class="timeline">
-      {timeline.map((t, i) => (
-        <li class:list={["tl", { "tl-now": i === timeline.length - 1 }]}>
-          <span class="tl-year data">{t.year}</span>
-          <p>{t.text}</p>
-        </li>
-      ))}
-    </ol>
+      <div class="container hist-body">
+        <header class="hist-head">
+          <p class="eyebrow eyebrow-dark">Nuestra historia</p>
+          <h2 class="h2" id="historia-title">De un pequeño negocio a un taller especializado</h2>
+        </header>
+
+        <div class="hist-odo" aria-hidden="true">
+          {cols.map((col) => (
+            <span class="hist-col">
+              <span class="hist-strip">{col.map((ch) => <span class="hist-ch">{ch.trim()}</span>)}</span>
+            </span>
+          ))}
+        </div>
+
+        <ol class="hist-steps">
+          {timeline.map((t, i) => (
+            <li class="hist-step" data-step={i}>
+              <p class="hist-year">{t.year}</p>
+              <h3 class="hist-step-title">{t.title}</h3>
+              <p class="hist-text">{t.text}</p>
+            </li>
+          ))}
+        </ol>
+
+        <div class="hist-nav" role="group" aria-label="Años de la historia">
+          <span class="hist-rail" aria-hidden="true"><span class="hist-fill"></span></span>
+          {timeline.map((t, i) => (
+            <button type="button" class="hist-dot" style={`--i: ${i / (timeline.length - 1)}`} aria-label={`Ir a ${t.year}: ${t.title}`}>
+              <span class="hist-mark" aria-hidden="true"></span>
+              <span class="hist-dot-label">{t.year}</span>
+            </button>
+          ))}
+        </div>
+      </div>
+    </div>
   </div>
 </section>
+
+<style>
+  .hist { --hdr: 73px; background: var(--yc-black); color: var(--yc-silver); }
+  .hist .h2 { color: var(--yc-white); }
+  .hist-steps { list-style: none; margin: 0; padding: 0; }
+  .hist-step-title {
+    margin: 0 0 10px;
+    font-family: var(--font-display);
+    font-stretch: 118%;
+    font-weight: 700;
+    font-size: 20px;
+    line-height: 1.15;
+    color: var(--yc-white);
+  }
+  .hist-text { margin: 0; font-size: 15px; line-height: 1.5; max-width: 50ch; }
+  .hist-layer { overflow: hidden; background: var(--yc-black); }
+  .hist-layer :global(picture), .hist-layer :global(img) { display: block; width: 100%; height: 100%; }
+  .hist-layer :global(img) { object-fit: cover; }
+
+  /* ---------- Sin movimiento: foto del equipo y lista de años ---------- */
+  :global(html:not(.motion)) .hist { padding-block: 88px; }
+  :global(html:not(.motion)) .hist-odo,
+  :global(html:not(.motion)) .hist-nav,
+  :global(html:not(.motion)) .hist-layer:not(:last-child) { display: none; }
+  :global(html:not(.motion)) .hist-visual { aspect-ratio: 16 / 9; max-height: 70vh; width: 100%; margin-bottom: 48px; }
+  :global(html:not(.motion)) .hist-layer { height: 100%; }
+  :global(html:not(.motion)) .hist-steps { display: grid; gap: 40px; margin-top: 40px; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
+  .hist-year { margin: 0 0 8px; font-family: var(--font-display); font-stretch: 125%; font-style: italic; font-weight: 800; font-size: 44px; line-height: 1; color: var(--yc-white); text-transform: uppercase; }
+
+  /* ---------- Con movimiento ---------- */
+  :global(html.motion) .hist-year { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  :global(html.motion) .hist-track { position: relative; height: 480vh; height: 480svh; }
+  :global(html.motion) .hist-stage {
+    position: sticky;
+    top: var(--hdr);
+    height: calc(100vh - var(--hdr));
+    height: calc(100svh - var(--hdr));
+    overflow: hidden;
+  }
+  :global(html.motion) .hist-visual { position: absolute; inset: 0 0 auto 0; height: 56%; }
+  :global(html.motion) .hist-layer { position: absolute; inset: 0; }
+  :global(html.motion) .hist-layer:not([data-layer="0"]) { visibility: hidden; }
+  .hist-layer:global(.is-sweeping) {
+    -webkit-mask-image: conic-gradient(from 0deg at 50% 50%, #000 var(--a, 0deg), transparent calc(var(--a, 0deg) + 6deg));
+    mask-image: conic-gradient(from 0deg at 50% 50%, #000 var(--a, 0deg), transparent calc(var(--a, 0deg) + 6deg));
+  }
+  /* Velo para que título y año se lean sobre la foto */
+  :global(html.motion) .hist-visual::after {
+    content: "";
+    position: absolute;
+    inset: -2px;
+    background: linear-gradient(180deg, rgba(15, 15, 16, .86) 0%, rgba(15, 15, 16, .5) 38%, rgba(15, 15, 16, .05) 62%, var(--yc-black) 100%);
+  }
+  :global(html.motion) .hist-body {
+    position: relative;
+    height: 100%;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr) auto auto;
+    padding-block: 24px 20px;
+  }
+  .hist-head .eyebrow { margin-bottom: 10px; }
+
+  .hist-odo {
+    --fs: min(25vw, 24svh);
+    align-self: end;
+    display: flex;
+    height: 1em;
+    margin: 0 0 14px -.03em;
+    font-family: var(--font-display);
+    font-stretch: 125%;
+    font-style: italic;
+    font-weight: 800;
+    font-size: var(--fs);
+    line-height: 1;
+    letter-spacing: -.02em;
+    color: var(--yc-white);
+    user-select: none;
+  }
+  .hist-col { position: relative; height: 1em; overflow: hidden; padding-right: .08em; margin-right: -.08em; box-sizing: content-box; }
+  .hist-strip { display: block; will-change: transform; }
+  .hist-ch { display: block; width: max-content; height: 1em; white-space: pre; }
+
+  :global(html.motion) .hist-steps { display: grid; min-height: 148px; }
+  :global(html.motion) .hist-step { grid-area: 1 / 1; }
+  :global(html.motion) .hist-step:not([data-step="0"]) { opacity: 0; }
+
+  .hist-nav { --p: 0; position: relative; height: 48px; margin: 14px 76px 0 0; }
+  .hist-rail { position: absolute; left: 0; right: 0; top: 15px; height: 2px; background: rgba(255, 255, 255, .22); }
+  .hist-fill { position: absolute; inset: 0; background: var(--yc-red); transform-origin: left center; transform: scaleX(var(--p)); }
+  .hist-dot {
+    position: absolute;
+    top: 0;
+    left: calc(var(--i) * 100%);
+    display: grid;
+    justify-items: start;
+    gap: 2px;
+    min-width: 44px;
+    min-height: 48px;
+    padding: 10px 0 0;
+    border: 0;
+    background: none;
+    color: var(--yc-silver);
+    font-family: var(--font-label);
+    font-weight: 600;
+    font-size: 14px;
+    cursor: pointer;
+  }
+  .hist-dot:last-child { left: auto; right: 0; justify-items: end; }
+  .hist-mark { width: 12px; height: 12px; background: var(--yc-black); border: 2px solid var(--yc-steel); transition: background-color .2s ease, border-color .2s ease, transform .2s ease; }
+  .hist-dot:hover .hist-mark { border-color: var(--yc-white); transform: scale(1.25); }
+  .hist-dot:global(.is-on) .hist-mark { background: var(--yc-red); border-color: var(--yc-red); }
+  .hist-dot[aria-current] { color: var(--yc-white); }
+  .hist-dot:focus-visible { outline: 2px solid var(--yc-white); outline-offset: 2px; }
+
+  /* ---------- Escritorio: texto a la izquierda, foto a sangre a la derecha ---------- */
+  @media (min-width: 900px) {
+    :global(html.motion) .hist-visual { inset: 0 0 0 auto; width: 60%; height: auto; }
+    :global(html.motion) .hist-visual::after {
+      background: linear-gradient(90deg, var(--yc-black) 0%, rgba(15, 15, 16, .62) 22%, rgba(15, 15, 16, 0) 52%);
+    }
+    :global(html.motion) .hist-body { padding-block: clamp(32px, 6svh, 72px) clamp(24px, 4svh, 48px); }
+    .hist-head { max-width: 46%; }
+    .hist-head .h2 { font-size: clamp(28px, 2.5vw, 46px); }
+    .hist-odo { --fs: min(17vw, 36svh); margin-bottom: clamp(14px, 2.4svh, 28px); }
+    .hist-steps, .hist-nav { width: 38%; }
+    .hist-step-title { font-size: clamp(24px, 1.9vw, 34px); }
+    .hist-text { font-size: clamp(16px, 1.05vw, 19px); line-height: 1.55; }
+    :global(html.motion) .hist-steps { min-height: 168px; }
+    .hist-nav { margin: clamp(12px, 2.5svh, 28px) 0 0; }
+    .hist-dot { font-size: 16px; }
+  }
+  @media (min-width: 1024px) { .hist { --hdr: 89px; } }
+  /* Tablet: la línea de años deja libre el botón de WhatsApp, que ahí lleva texto */
+  @media (min-width: 768px) and (max-width: 899px) { .hist-nav { margin-right: 320px; } }
+  /* Portátiles bajos: título en dos líneas y año a la medida del alto que queda */
+  @media (min-width: 900px) and (max-height: 820px) {
+    .hist-head { max-width: 60%; }
+    .hist-head .h2 { font-size: 24px; }
+    .hist-odo { --fs: clamp(96px, calc(100svh - 490px), 17vw); }
+  }
+</style>

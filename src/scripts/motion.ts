@@ -3,6 +3,7 @@
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { initProcesoRines } from "./procesoRines";
+import { initFachada, initHistoria, initOficios } from "./historia";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -35,6 +36,8 @@ function splitWords(el: HTMLElement): HTMLElement[] {
   });
   return inners;
 }
+
+initOficios(canHover, reduce);
 
 if (!reduce) {
   /* ---------- HERO: entrada orquestada ---------- */
@@ -171,7 +174,7 @@ if (!reduce) {
       scrollTrigger: { trigger: el, start: "top 90%", once: true },
     });
   });
-  $$("main .lead:not(.hero .lead), .contacto-lead, .historia-copy > p:not(.eyebrow):not(.values)").forEach((el) => {
+  $$("main .lead:not(.hero .lead), .contacto-lead").forEach((el) => {
     gsap.from(el, {
       opacity: 0,
       y: 24,
@@ -214,7 +217,9 @@ if (!reduce) {
     ".audiences li",
     ".faq-item",
     ".contact-data > div",
-    ".values span",
+    ".equipo-valores li",
+    // En celular las fotos de los oficios tienen su propia animación (historia.ts)
+    ...(matchMedia("(min-width: 900px)").matches ? [".oficio"] : []),
     ".acabados-tags li",
     ".acabados-copy .btn",
     ".cta-copy .btn",
@@ -222,7 +227,6 @@ if (!reduce) {
     ".trabajos-cta",
     ".proceso-close",
     ".contacto-card",
-    ".tl",
     ".footer-inner > *",
   ];
   groups.forEach((sel) => {
@@ -243,7 +247,7 @@ if (!reduce) {
   ScrollTrigger.batch(tiles, { start: "top 92%", once: true, onEnter: showTiles, onLeave: showTiles, onEnterBack: showTiles });
 
   /* ---------- Imágenes que se descubren con una cortina ---------- */
-  $$(".maq-video, .maq-thumbs img, .historia-photos img, .trabajos-cmp .cmp-stage").forEach((el) => {
+  $$(".maq-video, .maq-thumbs img, .trabajos-cmp .cmp-stage").forEach((el) => {
     gsap.fromTo(
       el,
       { clipPath: "inset(100% 0% 0% 0%)" },
@@ -271,16 +275,6 @@ if (!reduce) {
     );
   });
 
-  // Paralaje suave en las fotos de la historia
-  const second = document.querySelector(".historia-photos picture:nth-child(2)");
-  if (second) {
-    gsap.fromTo(
-      second,
-      { y: 40 },
-      { y: -40, ease: "none", scrollTrigger: { trigger: ".historia-photos", start: "top bottom", end: "bottom top", scrub: true } }
-    );
-  }
-
   /* ---------- Cifras que cuentan ---------- */
   $$(".trust-cell").forEach((cell, i) => {
     gsap.from(cell, {
@@ -307,22 +301,6 @@ if (!reduce) {
       onUpdate: () => (el.textContent = original.replace(match[0], String(Math.round(counter.n)))),
     });
   });
-
-  /* ---------- Línea de tiempo que se llena ---------- */
-  const timeline = document.querySelector<HTMLElement>(".timeline");
-  if (timeline) {
-    const points = $$(".tl", timeline);
-    ScrollTrigger.create({
-      trigger: timeline,
-      start: "top 70%",
-      end: "bottom 55%",
-      scrub: 0.3,
-      onUpdate: (self) => {
-        timeline.style.setProperty("--p", self.progress.toFixed(3));
-        points.forEach((p, i) => p.classList.toggle("is-on", self.progress >= i / Math.max(points.length - 1, 1) - 0.02));
-      },
-    });
-  }
 
   /* ---------- Cinta de marcas: velocidad constante, no depende del scroll ---------- */
   const track = document.querySelector<HTMLElement>(".marquee-track");
@@ -381,6 +359,10 @@ if (!reduce) {
 
   /* ---------- Antes y después: el rin que se transforma con el scroll ---------- */
   initProcesoRines();
+
+  /* ---------- Nosotros: historia con odómetro y fachada que se abre ---------- */
+  initHistoria();
+  initFachada();
 
   // Recalcular posiciones cuando terminan de cargar fotos y fuentes
   window.addEventListener("load", () => ScrollTrigger.refresh());

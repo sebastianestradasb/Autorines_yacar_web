@@ -1,0 +1,143 @@
+---
+// Equipo: tres oficios (en escritorio se abren con el mouse; en celular y tablet crecen solos con el scroll), y la fachada que se expande con el scroll.
+// Lógica en src/scripts/historia.ts
+import { Picture } from "astro:assets";
+import lijado from "../assets/fotos/equipo-lijado.jpg";
+import detalle from "../assets/fotos/equipo-detalle.jpg";
+import pintura from "../assets/fotos/equipo-pintura.jpg";
+import fachada from "../assets/fotos/taller-fachada-aerea.jpg";
+import { site } from "../data/site";
+
+const oficios = [
+  { src: lijado, title: "Lijado", text: "Se empareja la superficie del rin antes de pintar.", alt: "Técnico del taller lijando un rin con lijadora orbital", pos: "50% 25%", ratio: "5 / 7", grow: 1.4 },
+  { src: detalle, title: "Detalle a mano", text: "Los bordes y las esquinas se terminan a mano, uno por uno.", alt: "Técnico del taller puliendo a mano el borde de un rin", pos: "60% 50%", ratio: "1 / 1", grow: 2 },
+  { src: pintura, title: "Pintura en cabina", text: "El color se aplica con pistola dentro de la cabina.", alt: "Pintor aplicando pintura a un rin dentro de la cabina", pos: "50% 50%", ratio: "4 / 3", grow: 2.4 },
+];
+const valores = ["Responsabilidad", "Honradez", "Sinceridad"];
+---
+
+<section class="equipo" id="equipo" aria-labelledby="equipo-title">
+  <div class="container">
+    <header class="equipo-head">
+      <div>
+        <p class="eyebrow">Nuestro equipo</p>
+        <h2 class="h2" id="equipo-title">Una empresa familiar de 20 personas</h2>
+      </div>
+      <div class="equipo-side">
+        <p class="equipo-text">Aplicamos nuestros años de experiencia a cada colaborador del taller. Hay un colorista con más de 20 años de experiencia en preparación y ajuste de colores.</p>
+        <ul class="equipo-valores">{valores.map((v) => <li>{v}</li>)}</ul>
+      </div>
+    </header>
+
+    <div class="oficios" data-oficios>
+      {oficios.map((o, i) => (
+        <div class:list={["oficio", { "is-active": i === 0 }]} style={`--ratio: ${o.ratio}; --grow: ${o.grow}`}>
+          <Picture src={o.src} alt={o.alt} formats={["avif", "webp"]} widths={[600, 900, 1300]} sizes="(min-width: 900px) 50vw, 100vw" loading="lazy" style={`object-position: ${o.pos}`} />
+          <span class="oficio-copy">
+            <span class="oficio-title">{o.title}</span>
+            <span class="oficio-text"><span>{o.text}</span></span>
+          </span>
+        </div>
+      ))}
+    </div>
+  </div>
+
+  <figure class="equipo-fachada">
+    <div class="fachada-window">
+      <Picture src={fachada} alt="Vista aérea de la fachada de Autorines Yacar sobre la Calle 63" formats={["avif", "webp"]} widths={[800, 1200, 1600, 2000]} sizes="100vw" loading="lazy" />
+    </div>
+    <figcaption>
+      <span>{site.address}</span>
+      <a href={site.mapsUrl} target="_blank" rel="noopener">Cómo llegar</a>
+    </figcaption>
+  </figure>
+</section>
+
+<style>
+  .equipo { background: var(--yc-bg); padding-top: clamp(72px, 9vw, 128px); overflow: hidden; }
+  .equipo-head { display: grid; gap: 24px; margin-bottom: clamp(32px, 4vw, 56px); }
+  .equipo-text { margin: 0 0 20px; font-size: 17px; max-width: 54ch; color: var(--yc-body); }
+  .equipo-valores { list-style: none; display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; }
+  .equipo-valores li {
+    padding: 8px 14px;
+    border: 1px solid var(--yc-black);
+    font-family: var(--font-display);
+    font-stretch: 112%;
+    font-weight: 600;
+    font-size: 13px;
+    letter-spacing: .04em;
+  }
+
+  /* Celular y tablet: cada foto conserva su proporción para que se vea el trabajo completo */
+  .oficios { display: grid; gap: 12px; }
+  .oficio {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    overflow: hidden;
+    background: var(--yc-black);
+    color: var(--yc-white);
+  }
+  .oficio :global(picture) { display: block; flex: 1 1 auto; aspect-ratio: var(--ratio); min-height: 0; overflow: hidden; }
+  .oficio :global(img) { width: 100%; height: 100%; object-fit: cover; transition: filter .6s ease; }
+  .oficio-copy { display: block; padding: 18px 20px 22px; transition: opacity .4s ease; }
+  .oficio-title { display: block; font-family: var(--font-display); font-stretch: 118%; font-weight: 700; font-size: 22px; line-height: 1.15; }
+  .oficio-text { display: grid; transition: grid-template-rows .5s ease, opacity .4s ease; }
+  .oficio-text > span { overflow: hidden; min-height: 0; font-size: 16px; line-height: 1.5; max-width: 40ch; }
+  .oficio-text > span::before { content: ""; display: block; height: 6px; }
+  .oficio:focus-visible { outline: 3px solid var(--yc-red); outline-offset: 3px; }
+  /* Filete rojo que marca el panel abierto */
+  .oficio::before { content: ""; position: absolute; z-index: 2; left: 0; bottom: 0; width: 100%; height: 4px; background: var(--yc-red); transition: transform .6s cubic-bezier(.2, .8, .2, 1); transform-origin: left; }
+
+  @media (max-width: 899px) {
+    :global(html.motion) .oficio:not(:global(.is-active)) :global(img) { filter: grayscale(1) brightness(.7); }
+    :global(html.motion) .oficio:not(:global(.is-active)) .oficio-copy { opacity: 0; }
+    :global(html.motion) .oficio:not(:global(.is-active))::before { transform: scaleX(0); }
+  }
+  /* Tablet: la foto vertical a la izquierda y las otras dos apiladas, sin recortes */
+  @media (min-width: 600px) and (max-width: 899px) {
+    .oficios { grid-template-columns: 1.06fr 1fr; align-items: start; }
+    .oficio:first-child { grid-row: span 2; height: 100%; }
+    .oficio:first-child :global(picture) { aspect-ratio: auto; flex-basis: 0; }
+  }
+
+  .equipo-fachada { position: relative; margin: clamp(56px, 7vw, 104px) 0 0; }
+  .fachada-window { aspect-ratio: 4 / 3; overflow: hidden; }
+  .fachada-window :global(picture), .fachada-window :global(img) { display: block; width: 100%; height: 100%; }
+  .fachada-window :global(img) { object-fit: cover; object-position: 45% 50%; }
+  .equipo-fachada figcaption {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 4px 24px;
+    padding: 18px var(--gutter);
+    background: var(--yc-black);
+    color: var(--yc-white);
+    font-family: var(--font-display);
+    font-stretch: 112%;
+    font-weight: 600;
+    font-size: 16px;
+  }
+  .equipo-fachada a { padding-block: 10px; text-underline-offset: 5px; text-decoration-color: var(--yc-red); text-decoration-thickness: 2px; }
+  .equipo-fachada a:hover { text-decoration-color: var(--yc-white); }
+
+  @media (min-width: 900px) {
+    .equipo-head { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 64px; align-items: end; }
+    .equipo-head .h2 { max-width: 16ch; }
+    .oficios { display: flex; gap: 8px; height: clamp(440px, 62svh, 680px); }
+    .oficio { display: block; flex: 1 1 0; height: 100%; cursor: pointer; transition: flex-grow .7s cubic-bezier(.2, .8, .2, 1); }
+    .oficio:global(.is-active) { flex-grow: var(--grow); }
+    .oficio:not(:global(.is-active)) :global(img) { filter: grayscale(1) brightness(.7); }
+    .oficio:not(:global(.is-active)) .oficio-text { grid-template-rows: 0fr; opacity: 0; }
+    .oficio:not(:global(.is-active))::before { transform: scaleX(0); }
+    .oficio :global(picture) { position: absolute; inset: 0; aspect-ratio: auto; }
+    .oficio::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(15, 15, 16, 0) 35%, rgba(15, 15, 16, .88) 100%); }
+    .oficio-copy { position: absolute; z-index: 1; left: 24px; bottom: 24px; right: 24px; padding: 0; }
+    .oficio-title { font-size: clamp(18px, 1.5vw, 30px); white-space: nowrap; }
+    .oficio-text > span { width: 40ch; max-width: none; }
+    .fachada-window { aspect-ratio: 2.1 / 1; max-height: 88svh; width: 100%; }
+    .equipo-fachada figcaption { position: absolute; left: 0; bottom: 0; padding: 14px 28px 14px max(var(--gutter), calc((100vw - var(--container)) / 2 + var(--gutter))); gap: 32px; }
+  }
+</style>

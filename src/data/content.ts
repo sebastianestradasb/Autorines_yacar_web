@@ -191,10 +191,10 @@ export const gallery: { src: ImageMetadata; alt: string; title: string; category
 export const brands = ["Mazda", "Mercedes-Benz", "BMW", "Renault", "Nissan", "Toyota", "Chevrolet", "Kia", "Hyundai", "Ford", "Audi", "Volkswagen", "Honda", "Land Rover", "Jeep", "Porsche", "Volvo", "Mitsubishi", "Suzuki", "Lexus"];
 
 export const timeline = [
-  { year: "2003", text: "Fredy Chávez funda Autorines Yacar." },
-  { year: "2016", text: "Primer torno manual para diamantado." },
-  { year: "2018", text: "Rectificadora hidráulica, soldadura TIG y torno CNC: comienza la restauración profesional y el trabajo con concesionarios." },
-  { year: "Hoy", text: "Limpieza láser, preparación abrasiva, dos tornos CNC y un equipo de 20 personas." },
+  { year: "2003", title: "Un pequeño negocio de llantas", text: "A sus 24 años, Fredy Chávez empieza vendiendo llantas de segunda. Un año antes había iniciado una amistad y un aprendizaje con una de las primeras empresas en Colombia dedicadas a reparar y diamantar rines." },
+  { year: "2016", title: "El primer torno", text: "Los primeros rines se reparaban con herramientas muy básicas. La experiencia nos permitió crecer y llegó el primer torno manual para diamantado." },
+  { year: "2018", title: "Restauración profesional", text: "Con la rectificadora hidráulica, la soldadura TIG y el torno CNC comienzan la restauración profesional y el trabajo con concesionarios." },
+  { year: "Hoy", title: "Un taller especializado", text: "Limpieza láser, preparación abrasiva, dos tornos CNC y un equipo de 20 personas para reparar, restaurar y personalizar rines." },
 ];
 
 export const audiences = [
